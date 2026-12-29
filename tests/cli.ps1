@@ -264,6 +264,22 @@ try {
     $r = New-Root $stock ''; $o = Run --apply "-FastfetchB64 '$icons'"; Check 'says so when icons need a Nerd Font' ($code -eq 0 -and $o -match 'therminal extras\s+font') $o
     $r = New-Root ($stock -replace '"profiles": \{', '"profiles": { "defaults": { "font": { "face": "JetBrainsMono Nerd Font Mono" } },') ''; $o = Run --apply "-FastfetchB64 '$icons'"; Check 'and stays quiet when you have one' ($code -eq 0 -and $o -notmatch 'extras') $o
 
+    # --- updates ---
+    $mine = [IO.File]::ReadAllText("$repo\cli\version.txt").Trim(); Check 'the version is a plain number' ($mine -match '^\d+\.\d+\.\d+$') $mine
+    $r = New-Root $stock ''
+    # a tiny web server that only ever answers with $say.text
+    $say = [hashtable]::Synchronized(@{ text = ''; hits = 0 }); $tcp = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0; $tcp.Start()
+    $srv = [PowerShell]::Create().AddScript({ param($tcp, $say) try { while ($true) { $c = $tcp.AcceptTcpClient(); $say.hits++; $n = $c.GetStream(); [void]$n.Read((New-Object byte[] 4096), 0, 4096); $b = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Length: $($say.text.Length)`r`nConnection: close`r`n`r`n$($say.text)"); $n.Write($b, 0, $b.Length); $c.Close() } } catch { } }).AddArgument($tcp).AddArgument($say); [void]$srv.BeginInvoke()
+    try {
+        $env:THERMINAL_VERSION_URL = "http://127.0.0.1:$($tcp.LocalEndpoint.Port)/"; $env:THERMINAL_INSTALL_URL = 'http://127.0.0.1:9/install.ps1'
+        $o = Run list; $o = Run Nord; Check 'other commands never look for updates' ($code -eq 0 -and $say.hits -eq 0) $o
+        foreach ($t in $mine, '0.0.1') { $say.text = $t; $o = Run update; Check "update: nothing newer than $t" ($code -eq 0 -and $o -match "already have the newest version \($([regex]::Escape($mine))\)") $o }
+        foreach ($t in '9.9.9; calc', '<html>', '') { $say.text = $t; $o = Run update; Check "update refuses '$t' as a version" ($code -eq 1 -and $o -match 'nothing was changed' -and $o -notmatch 'calc|html') $o }
+        $say.text = '9.9.9'; $o = Run update; Check 'update goes for a newer version' ($code -eq 1 -and $o -match 'Getting version 9\.9\.9' -and $o -notmatch 'Updated from') $o
+    } finally { $tcp.Stop(); $srv.Dispose() }
+    $o = Run update; Check 'update offline changes nothing' ($code -eq 1 -and $o -match 'nothing was changed') $o
+    $env:THERMINAL_VERSION_URL = $null; $env:THERMINAL_INSTALL_URL = $null
+
     # --- uninstall ---
     $r = New-Root $stock $myProfile; $o = Run Nord -Glow 30 -PromptMode custom-only -Suggestions inline
     $o = Run uninstall -Yes; $j = Get-Content "$r\settings.json" -Raw | ConvertFrom-Json
@@ -275,7 +291,7 @@ try {
     $o = Run catppuccin; Check 'unclear theme name' ($code -eq 1 -and $o -match 'could be') $o
     }
 } finally {
-    $env:THERMINAL_TEST_ROOT = $old
+    $env:THERMINAL_TEST_ROOT = $old; $env:THERMINAL_VERSION_URL = $null; $env:THERMINAL_INSTALL_URL = $null
     if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 }
 Write-Host "PowerShell $($PSVersionTable.PSVersion): $($script:pass) passed, $($script:fail) failed"

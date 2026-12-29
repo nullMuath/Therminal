@@ -89,12 +89,14 @@ param([switch]$Quiet, [string]$Source)
         }
 
         Write-Host ''
-        & $say 'Ready. Open the studio, make something, and paste the command it gives you:'
-        & $say 'therminal studio' 'Cyan'
-        & $say 'Or try a theme now, and undo it if you do not like it:'
-        & $say "therminal 'Tokyo Night'" 'Cyan'
-        & $say 'therminal undo' 'Cyan'
-        Write-Host ''
+        if (-not $Quiet) {
+            & $say 'Ready. Open the studio, make something, and paste the command it gives you:'
+            & $say 'therminal studio' 'Cyan'
+            & $say 'Or try a theme now, and undo it if you do not like it:'
+            & $say "therminal 'Tokyo Night'" 'Cyan'
+            & $say 'therminal undo' 'Cyan'
+            Write-Host ''
+        }
         # the site's address lives in site.txt; without one there is nothing to open
         $site = [regex]::Match([IO.File]::ReadAllText("$app\site.txt"), '(?m)^https://\S+').Value.TrimEnd('/')
         if (-not $Quiet -and $site -and (& $ask 'Open the studio in your browser now?')) { Start-Process "$site/studio" }

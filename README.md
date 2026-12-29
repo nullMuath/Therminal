@@ -11,7 +11,7 @@
 
 <img src="docs/screenshots/night.webp" width="760" alt="Windows Terminal with the Tokyo Night theme, a planet made of dots and PC details">
 
-[Features](#features) • [Screenshots](#screenshots) • [Installation](#installation) • [Usage](#usage) • [Uninstall](#uninstall) • [Documentation](#documentation)
+[Features](#features) • [Screenshots](#screenshots) • [Installation](#installation) • [Usage](#usage) • [Update](#update) • [Uninstall](#uninstall) • [Documentation](#documentation)
 
 </div>
 
@@ -82,8 +82,16 @@ Want to read the code first? Download this repository and run `install.ps1` from
 
 1. Open the studio with `therminal studio`, or start from a theme with `therminal 'Tokyo Night'`.
 2. Change what you like and press **Copy command**.
-3. Paste it into PowerShell and open a new tab.
+3. Paste it into PowerShell. The window refreshes with your new look.
 4. Changed your mind? Run `therminal undo`.
+
+## Update
+
+```powershell
+therminal update
+```
+
+This gets the newest version and keeps your settings, themes and backups.
 
 ## Uninstall
 
