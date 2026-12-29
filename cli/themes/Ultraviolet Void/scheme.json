@@ -1,0 +1,23 @@
+{
+  "name": "Ultraviolet Void",
+  "background": "#08070D",
+  "black": "#151221",
+  "blue": "#4EA8DE",
+  "brightBlack": "#60587F",
+  "brightBlue": "#7AC2ED",
+  "brightCyan": "#66F0FF",
+  "brightGreen": "#66F5BE",
+  "brightPurple": "#CE99FF",
+  "brightRed": "#FF758F",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFEB85",
+  "cursorColor": "#9D4EDD",
+  "cyan": "#00E5FF",
+  "foreground": "#ECE9FA",
+  "green": "#2CEAA3",
+  "purple": "#B56BFF",
+  "red": "#FF4D6D",
+  "selectionBackground": "#2C1B4D",
+  "white": "#D1CCE6",
+  "yellow": "#FFE156"
+}

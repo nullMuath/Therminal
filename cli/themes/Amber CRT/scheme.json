@@ -1,0 +1,23 @@
+{
+  "name": "Amber CRT",
+  "background": "#120D06",
+  "black": "#24190A",
+  "blue": "#CC8E45",
+  "brightBlack": "#7A592A",
+  "brightBlue": "#E6AA5C",
+  "brightCyan": "#FFDC8C",
+  "brightGreen": "#E8C258",
+  "brightPurple": "#F5A06E",
+  "brightRed": "#FF8B52",
+  "brightWhite": "#FFF0CC",
+  "brightYellow": "#FFD480",
+  "cursorColor": "#FFD27D",
+  "cyan": "#E8C366",
+  "foreground": "#FFB84D",
+  "green": "#D4A83C",
+  "purple": "#E08452",
+  "red": "#E86F38",
+  "selectionBackground": "#473010",
+  "white": "#E6B97A",
+  "yellow": "#FFB84D"
+}

@@ -1,0 +1,197 @@
+# The therminal command. Run "therminal help" to see what it does.
+$ErrorActionPreference = 'Stop'
+$here = Split-Path -Parent $PSScriptRoot
+. "$here\lib\core.ps1"
+. "$here\lib\options.ps1"
+. "$here\lib\apply.ps1"
+
+# The website's address is the line in site.txt that starts with https://
+$Site = if ($env:THERMINAL_SITE) { $env:THERMINAL_SITE } else { ([regex]::Match((Read-Text "$here\site.txt"), '(?m)^https://\S+')).Value }
+function Open-Page([string]$Page) {
+    if (-not $Site) { throw 'This copy of Therminal does not know its website yet. Put the address in cli\site.txt.' }
+    $url = "$($Site.TrimEnd('/'))/$Page"
+    if (-not $env:THERMINAL_TEST_ROOT) { Start-Process $url }
+    Say "Opened $url"
+}
+
+function Show-Help {
+    Write-Host ''
+    Write-Host '  therminal' -ForegroundColor White
+    $rows = @(
+        @('studio', 'open the studio in your browser'), @('guide', 'open the guide'), @('list', 'list every theme, yours included'), @("'Tokyo Night'", 'use a theme'), @('--apply <code>', 'use a build from the studio'),
+        @('--apply', 'the same, read from your clipboard'), $null,
+        @('undo', 'go back one change'), @('redo', 'go forward again'), @('backups', 'list every backup'), @('restore <number>', 'go back to one of them'), @('restore original', 'go back to before Therminal'), $null,
+        @('focus on|off', 'hide or show the title bar'), @('suggestions inline|list|off', 'suggestions while you type'), @('commands', 'edit the / menu'), @('no-effects', 'turn effects off'), @('reset-prompt', 'go back to the normal prompt'), @('shortcuts', 'list the keyboard shortcuts'), $null,
+        @('extras', 'check for the font, Fastfetch and PSReadLine, and install them'), @('log', 'what changed and when'), @('update', 'get the newest version'), @('uninstall', 'remove Therminal')
+    )
+    foreach ($r in $rows) { if ($r) { Write-Host ('    {0,-30}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] -ForegroundColor Gray } else { Write-Host '' } }
+    Write-Host ''
+}
+function Show-Shortcuts {
+    Write-Host ''
+    Say 'Window' 'White'
+    foreach ($r in @('Ctrl+W', 'close the tab'), @('Ctrl+N', 'new tab'), @('Ctrl+Tab', 'next tab'), @('Ctrl+Shift+Tab', 'previous tab'), @('Alt+Shift+F', 'show or hide the title bar')) { Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] }
+    Write-Host ''
+    Say 'Typing' 'White'
+    foreach ($r in @('Right arrow', 'take the faded suggestion'), @('F2', 'switch between faded text and a list'), @('Tab', 'cycle through completions'), @('Up, Down', 'history that starts with what you typed'), @('Ctrl+R', 'search your history'), @('/', 'command menu, on an empty line')) { Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] }
+    Write-Host ''
+}
+
+# The prompt in this window can change right away. Everything else in the profile needs a new tab.
+function Update-LivePrompt($Paths) {
+    if ($env:THERMINAL_VIA_CMD -or $env:THERMINAL_TEST_ROOT) { return }
+    $m = [regex]::Match((Read-Text $Paths.profile), '(?s)# >>> therminal prompt >>>\r?\n(.*?)\r?\n# <<< therminal prompt <<<')
+    if ($m.Success) { $global:TherminalPath = $null; . ([scriptblock]::Create($m.Groups[1].Value)) }
+    elseif ("$function:global:prompt" -match 'TherminalPath') { function global:prompt { "PS $($executionContext.SessionState.Path.CurrentLocation)$('>' * ($nestedPromptLevel + 1)) " } }
+}
+function Show-ProfileHint($Paths) {
+    $policy = Get-ExecutionPolicy
+    if ($env:THERMINAL_VIA_CMD) { $policy = @('CurrentUser', 'LocalMachine' | ForEach-Object { Get-ExecutionPolicy -Scope $_ } | Where-Object { $_ -ne 'Undefined' }) + 'Restricted' | Select-Object -First 1 }
+    if ($policy -in 'Restricted', 'AllSigned') {
+        Say 'PowerShell is set to block scripts, so your prompt and startup screen will not load yet. To allow them:' 'Yellow'
+        Say 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned' 'White'
+    } else { Say 'Open a new tab to see everything.' }
+}
+
+function Use-Build($Paths, $o, [string]$Reason) {
+    if (-not $Reason) { $Reason = if ($o.Contains('SaveAs')) { "Saved and applied '$($o.SaveAs)'" } elseif ($o.Contains('Theme')) { "Applied $($o.Theme)" } else { 'Changed the look' } }
+    $script = Invoke-Apply $Paths $o $Reason
+    if ($script) { Update-LivePrompt $Paths; Show-ProfileHint $Paths }
+    Say "To go back: therminal undo"
+}
+
+function Step-Back($Paths) {
+    $list = Get-Backups $Paths
+    if (-not $list.Count) { Say 'There is nothing left to undo.'; return }
+    $last = $list[0]; $why = (Read-Text "$($last.FullName)\backup.json" | ConvertFrom-Json).reason
+    $to = Get-NewFolder "$($Paths.data)\redo"
+    New-Backup $Paths $why $to | Out-Null
+    Restore-Backup $last.FullName
+    # the backup moves next to its redo copy, so another undo goes one step further back
+    Move-Item -LiteralPath $last.FullName -Destination "$to\undo"
+    Write-Log $Paths "Undid: $why"; Update-LivePrompt $Paths
+    Say "Undid: $why" 'Green'; Say 'Changed your mind? therminal redo'
+}
+function Step-Forward($Paths) {
+    $dir = "$($Paths.data)\redo"
+    $list = @(if (Test-Path -LiteralPath $dir) { Get-ChildItem -LiteralPath $dir -Directory | Where-Object { Test-Path -LiteralPath "$($_.FullName)\undo\backup.json" } | Sort-Object Name -Descending })
+    if (-not $list.Count) { Say 'There is nothing to redo.'; return }
+    $next = $list[0]; $why = (Read-Text "$($next.FullName)\backup.json" | ConvertFrom-Json).reason
+    Restore-Backup $next.FullName
+    Move-Item -LiteralPath "$($next.FullName)\undo" -Destination (Get-NewFolder "$($Paths.data)\backups")
+    Remove-Item -LiteralPath $next.FullName -Recurse -Force
+    Write-Log $Paths "Redid: $why"; Update-LivePrompt $Paths
+    Say "Redid: $why" 'Green'
+}
+function Restore-Named($Paths, [string]$Which) {
+    if (-not $Which) { throw "Say which one: 'therminal restore 1' or 'therminal restore original'. 'therminal backups' lists them." }
+    if ($Which -match '^(original|baseline|orig)$') {
+        $dir = "$($Paths.data)\original"; if (-not (Test-Path -LiteralPath "$dir\backup.json")) { throw 'There is no backup from before Therminal, because it has not changed anything yet.' }
+        $what = 'your setup from before Therminal'
+    } else {
+        $list = Get-Backups $Paths; $n = 0
+        if (-not [int]::TryParse($Which, [ref]$n) -or $n -lt 1 -or $n -gt $list.Count) { throw "There is no backup number $Which. 'therminal backups' lists them." }
+        $dir = $list[$n - 1].FullName; $what = "backup from $((Read-Text "$dir\backup.json" | ConvertFrom-Json).created)"
+    }
+    # restoring is a change too, so it can be undone
+    Save-BeforeChange $Paths "Restored $what" | Out-Null
+    Restore-Backup $dir; Write-Log $Paths "Restored $what"; Update-LivePrompt $Paths
+    Say "Restored $what." 'Green'; Say 'To go back: therminal undo'
+}
+
+function Invoke-Therminal([object[]]$a) {
+    $first = if ($a.Count) { [string]$a[0] } else { '' }
+    $rest = @($a | Select-Object -Skip 1)
+    switch -Regex ($first) {
+        '^$|^(--?h|--help|help|/\?|-\?)$' { Show-Help; return }
+        '^(--)?(shortcuts|keys)$' { Show-Shortcuts; return }
+        '^(studio|open|builder)$' { Open-Page 'studio'; return }
+        '^guide$' { Open-Page 'guide'; return }
+        '^(--)?version$' { Say "Therminal $((Read-Text "$here\version.txt").Trim())"; return }
+    }
+    $Paths = Get-TherminalPaths
+    switch -Regex ($first) {
+        '^(list|themes)$' {
+            Write-Host ''
+            foreach ($t in Get-Themes $Paths) {
+                $s = Read-Text "$($t.Dir)\scheme.json" | ConvertFrom-Json; $e = [char]27; $dots = ''
+                foreach ($k in 'background', 'red', 'yellow', 'green', 'cyan', 'blue', 'purple') { $dots += "$e[48;2;$((Get-Rgb $s.$k) -join ';')m  " }
+                Write-Host "  $dots$e[0m  $($t.Name)$(if ($t.Own) { '  (yours)' })"
+            }
+            Write-Host ''; Say "Use one with: therminal 'Tokyo Night'"; return
+        }
+        '^(--)?(apply|paste)$' {
+            if ($rest.Count -eq 0) {
+                $clip = Get-Clipboard -Raw
+                if (-not $clip) { throw 'Your clipboard is empty. Copy a command in the studio first.' }
+                Use-Build $Paths (Read-CommandText $clip); return
+            }
+            if ($rest.Count -eq 1 -and [string]$rest[0] -match '^th1_|\s') { Use-Build $Paths (Read-CommandText ([string]$rest[0])); return }
+            Use-Build $Paths (Read-Options $rest -Typed); return
+        }
+        '^--save-original$' {
+            # the installer calls this, so there is a way back before the first change
+            if (-not $Paths.settings -or -not (Test-Path -LiteralPath $Paths.settings)) { Say 'Windows Terminal was not found. Get it from the Microsoft Store and open it once.' 'Yellow'; return }
+            $dir = "$($Paths.data)\original"; if (Test-Path -LiteralPath "$dir\backup.json") { return }
+            New-Backup $Paths 'Before Therminal changed anything' $dir | Out-Null
+            Say 'Saved a restore point of your current settings' 'Green'; return
+        }
+        '^undo$' { Step-Back $Paths; return }
+        '^redo$' { Step-Forward $Paths; return }
+        '^(backups|history)$' {
+            $list = Get-Backups $Paths; Write-Host ''
+            if (-not $list.Count) { Say 'No backups yet. One is made before every change.' }
+            $n = 1; foreach ($b in $list) { $m = Read-Text "$($b.FullName)\backup.json" | ConvertFrom-Json; Say ('{0,3}  {1}  before: {2}' -f $n, $m.created, $m.reason); $n++ }
+            if (Test-Path -LiteralPath "$($Paths.data)\original\backup.json") { Say 'original  how everything was before Therminal' }
+            Write-Host ''; Say "Kept in $($Paths.data)\backups"; return
+        }
+        '^restore$' { Restore-Named $Paths ([string]$rest[0]); return }
+        '^focus$' {
+            if ([string]$rest[0] -match '^(off|0|no)$') { Use-Build $Paths (Read-Options '-FocusModeOff', '-ShowScrollbar') 'Turned focus mode off' } else { Use-Build $Paths (Read-Options '-FocusModeOn', '-HideScrollbar') 'Turned focus mode on'; Say 'It starts with the next window. Alt+Shift+F shows or hides the title bar.' }
+            return
+        }
+        '^(suggestions|autocomplete)$' {
+            $v = switch -Regex ([string]$rest[0]) { '^(inline|on)$' { 'inline' } '^list$' { 'list' } '^off$' { 'off' } default { throw "Use 'therminal suggestions inline', 'list' or 'off'." } }
+            Use-Build $Paths (Read-Options '-Suggestions', $v) "Set suggestions to $v"; return
+        }
+        '^commands$' {
+            $file = "$($Paths.data)\typing.json"
+            if (-not (Test-Path -LiteralPath $file)) { Write-Text $file (Read-Text "$here\assets\typing.json") }
+            Start-Process notepad.exe -ArgumentList "`"$file`""; Say 'Opened your command list. Save it, then open a new tab.'; return
+        }
+        '^(no-effects|noshader)$' { Use-Build $Paths (Read-Options '-NoShader') 'Turned effects off'; return }
+        '^reset-prompt$' {
+            $text = Set-Block (Read-Text $Paths.profile) 'prompt' $null
+            Save-BeforeChange $Paths 'Removed the prompt' | Out-Null
+            Save-Profile $Paths $text; Write-Log $Paths 'Removed the prompt'; Update-LivePrompt $Paths
+            Say 'Your prompt is back to normal.' 'Green'; return
+        }
+        '^(add-schemes|install-all)$' {
+            $json = Read-Settings $Paths; $n = @($json.profiles.list | Where-Object { $_ }).Count
+            foreach ($t in Get-Themes $Paths) { Set-Scheme $json (Read-Text "$($t.Dir)\scheme.json" | ConvertFrom-Json) }
+            $text = ConvertTo-SettingsText $json $n; Save-BeforeChange $Paths 'Added every theme to Windows Terminal' | Out-Null; Write-Text $Paths.settings $text
+            Say "Every theme is now in Windows Terminal's own Color schemes list." 'Green'; return
+        }
+        '^(log|logs)$' { $f = "$($Paths.data)\log.txt"; if (Test-Path -LiteralPath $f) { Get-Content -LiteralPath $f -Tail 30 | ForEach-Object { Say $_ } } else { Say 'Nothing has changed yet.' }; return }
+        '^(extras|requirements|deps)$' {
+            . "$here\extras.ps1"
+            Show-Extras (Get-CallerEdition) { param($t) (Read-Host "  $t (y/n)") -match '^y' } ([string]$rest[0]); return
+        }
+        '^update$' { . "$here\setup.ps1"; Update-Therminal; return }
+        '^uninstall$' { . "$here\setup.ps1"; Uninstall-Therminal $Paths ($rest -contains '-Yes'); return }
+        '^-' { Use-Build $Paths (Read-Options $a -Typed); return }
+        default {
+            $names = @($a | ForEach-Object { [string]$_ }); $cut = $names.Count
+            for ($i = 0; $i -lt $names.Count; $i++) { if ($names[$i] -match '^-') { $cut = $i; break } }
+            $name = (@($names | Select-Object -First $cut) -join ' ').Trim("'")
+            $o = Read-Options @($a | Select-Object -Skip $cut) -Typed; $t = Find-Theme $Paths $name; $o['Theme'] = $t.Name
+            Use-Build $Paths $o; return
+        }
+    }
+}
+
+try { Invoke-Therminal @($args); $global:LASTEXITCODE = 0 } catch {
+    Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
+    if ($env:THERMINAL_DEBUG) { Write-Host $_.ScriptStackTrace }
+    exit 1
+}

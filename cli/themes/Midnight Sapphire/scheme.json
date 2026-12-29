@@ -1,0 +1,23 @@
+{
+  "name": "Midnight Sapphire",
+  "background": "#0E1525",
+  "black": "#17223B",
+  "blue": "#5B9BFF",
+  "brightBlack": "#50648C",
+  "brightBlue": "#85B6FF",
+  "brightCyan": "#7EE5FA",
+  "brightGreen": "#82EBBA",
+  "brightPurple": "#C4B5FD",
+  "brightRed": "#FF8C9C",
+  "brightWhite": "#F2F6FF",
+  "brightYellow": "#FFDC8C",
+  "cursorColor": "#60A5FA",
+  "cyan": "#4CD6F0",
+  "foreground": "#DCE5F8",
+  "green": "#5BD99D",
+  "purple": "#A78BFA",
+  "red": "#F46B7D",
+  "selectionBackground": "#1E325C",
+  "white": "#BDCBE6",
+  "yellow": "#F5CB69"
+}

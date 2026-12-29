@@ -1,0 +1,23 @@
+{
+  "name": "Cyber Mint",
+  "background": "#0E1A1A",
+  "black": "#172A2A",
+  "blue": "#5CB8F5",
+  "brightBlack": "#4A6E6E",
+  "brightBlue": "#85CEFF",
+  "brightCyan": "#75F7EB",
+  "brightGreen": "#73F5C3",
+  "brightPurple": "#D4ADFF",
+  "brightRed": "#FF8FA2",
+  "brightWhite": "#EDFFFC",
+  "brightYellow": "#FFE894",
+  "cursorColor": "#4EF2C8",
+  "cyan": "#3CE8D8",
+  "foreground": "#D6F5F0",
+  "green": "#45E3A8",
+  "purple": "#C08CF5",
+  "red": "#F56E85",
+  "selectionBackground": "#1F4242",
+  "white": "#B6DBD5",
+  "yellow": "#F2D872"
+}

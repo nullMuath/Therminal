@@ -1,0 +1,23 @@
+{
+  "name": "Matrix Phosphor",
+  "background": "#070D08",
+  "black": "#101E13",
+  "blue": "#3CC8FF",
+  "brightBlack": "#3D6646",
+  "brightBlue": "#6EDBFF",
+  "brightCyan": "#66FFD1",
+  "brightGreen": "#4DFF88",
+  "brightPurple": "#CFA3FF",
+  "brightRed": "#FF7A83",
+  "brightWhite": "#E6FFEB",
+  "brightYellow": "#E6FF80",
+  "cursorColor": "#00FF66",
+  "cyan": "#28F0B4",
+  "foreground": "#B8F5C4",
+  "green": "#00E65B",
+  "purple": "#B87CFF",
+  "red": "#FF5964",
+  "selectionBackground": "#144022",
+  "white": "#9AD9A6",
+  "yellow": "#D4F25C"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Blood Moon",
+  "background": "#0F090B",
+  "black": "#1E1215",
+  "blue": "#6C9BD2",
+  "brightBlack": "#72585C",
+  "brightBlue": "#8CB8EA",
+  "brightCyan": "#85D4CE",
+  "brightGreen": "#A3E0A3",
+  "brightPurple": "#E08AB8",
+  "brightRed": "#F84848",
+  "brightWhite": "#FAF2F2",
+  "brightYellow": "#FFB866",
+  "cursorColor": "#DC2626",
+  "cyan": "#62B8B2",
+  "foreground": "#E8DCDC",
+  "green": "#84CC84",
+  "purple": "#C66B9C",
+  "red": "#DC2626",
+  "selectionBackground": "#45141A",
+  "white": "#CFC2C2",
+  "yellow": "#F59E42"
+}

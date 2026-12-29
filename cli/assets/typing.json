@@ -1,0 +1,76 @@
+{
+  "suggestions": "inline",
+  "accent": "",
+  "hint": "",
+  "options": "",
+  "selectedText": "",
+  "selectedBack": "",
+  "menu": true,
+  "includePrograms": true,
+  "commands": [
+    {
+      "name": "git status",
+      "note": "Short branch and changed files",
+      "insert": "git status -sb",
+      "needs": "git"
+    },
+    {
+      "name": "ls20",
+      "note": "First 20 files in this folder",
+      "insert": "ls -Top 20"
+    },
+    {
+      "name": "explorer .",
+      "note": "Open this folder in File Explorer",
+      "insert": "explorer ."
+    },
+    {
+      "name": "reload",
+      "note": "Reload your PowerShell profile",
+      "insert": ". $PROFILE"
+    },
+    {
+      "name": "clear",
+      "note": "Clear the screen",
+      "insert": "Clear-Host"
+    },
+    {
+      "name": "fastfetch",
+      "note": "Show your startup screen",
+      "insert": "fastfetch",
+      "needs": "fastfetch"
+    },
+    {
+      "name": "yt mp3",
+      "note": "Download a video as MP3",
+      "insert": "yt-dlp -x --audio-format mp3 ",
+      "needs": "yt-dlp"
+    },
+    {
+      "name": "yt 1080",
+      "note": "Download a video in 1080p",
+      "insert": "yt-dlp -f \"bv*[height<=1080]+ba/b\" --merge-output-format mp4 ",
+      "needs": "yt-dlp"
+    },
+    {
+      "name": "therminal studio",
+      "note": "Open the studio",
+      "insert": "therminal studio"
+    },
+    {
+      "name": "therminal undo",
+      "note": "Undo the last change",
+      "insert": "therminal undo"
+    },
+    {
+      "name": "therminal commands",
+      "note": "Edit this list",
+      "insert": "therminal commands"
+    },
+    {
+      "name": "therminal shortcuts",
+      "note": "List the shortcuts",
+      "insert": "therminal shortcuts"
+    }
+  ]
+}

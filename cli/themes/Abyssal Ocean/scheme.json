@@ -1,0 +1,23 @@
+{
+  "name": "Abyssal Ocean",
+  "background": "#091420",
+  "black": "#102236",
+  "blue": "#45A3FF",
+  "brightBlack": "#436485",
+  "brightBlue": "#73BCFF",
+  "brightCyan": "#67E8F9",
+  "brightGreen": "#73F0BA",
+  "brightPurple": "#CAB0FF",
+  "brightRed": "#FF8CA0",
+  "brightWhite": "#EDF6FF",
+  "brightYellow": "#FFE08F",
+  "cursorColor": "#38D9FF",
+  "cyan": "#22D3EE",
+  "foreground": "#D4E8FA",
+  "green": "#4ADEA0",
+  "purple": "#B28CFF",
+  "red": "#FF6B7F",
+  "selectionBackground": "#163859",
+  "white": "#B4CFE8",
+  "yellow": "#FFD166"
+}

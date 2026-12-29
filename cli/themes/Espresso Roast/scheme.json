@@ -1,0 +1,23 @@
+{
+  "name": "Espresso Roast",
+  "background": "#1B1512",
+  "black": "#2A211C",
+  "blue": "#7B9EC2",
+  "brightBlack": "#746055",
+  "brightBlue": "#99BADC",
+  "brightCyan": "#94CCC0",
+  "brightGreen": "#AACF8E",
+  "brightPurple": "#D4A3C3",
+  "brightRed": "#F08277",
+  "brightWhite": "#FAF0E6",
+  "brightYellow": "#F2C488",
+  "cursorColor": "#D99B66",
+  "cyan": "#74B0A4",
+  "foreground": "#EADCD0",
+  "green": "#8FB573",
+  "purple": "#BA86A8",
+  "red": "#D9665B",
+  "selectionBackground": "#453328",
+  "white": "#D1C0B2",
+  "yellow": "#E0AC69"
+}

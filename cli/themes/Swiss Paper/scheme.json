@@ -1,0 +1,23 @@
+{
+  "name": "Swiss Paper",
+  "background": "#FAFAFA",
+  "black": "#18181B",
+  "blue": "#1D4ED8",
+  "brightBlack": "#71717A",
+  "brightBlue": "#2563EB",
+  "brightCyan": "#0D9488",
+  "brightGreen": "#16A34A",
+  "brightPurple": "#9333EA",
+  "brightRed": "#EF4444",
+  "brightWhite": "#18181B",
+  "brightYellow": "#D97706",
+  "cursorColor": "#DC2626",
+  "cyan": "#0F766E",
+  "foreground": "#18181B",
+  "green": "#15803D",
+  "purple": "#7E22CE",
+  "red": "#DC2626",
+  "selectionBackground": "#D4D4D8",
+  "white": "#8F8F93",
+  "yellow": "#B45309"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Sage Botanical",
+  "background": "#F2F5F0",
+  "black": "#2B3B30",
+  "blue": "#2C6E99",
+  "brightBlack": "#637868",
+  "brightBlue": "#3B82B0",
+  "brightCyan": "#299189",
+  "brightGreen": "#3A9460",
+  "brightPurple": "#9366B0",
+  "brightRed": "#D95757",
+  "brightWhite": "#2B3B30",
+  "brightYellow": "#B38422",
+  "cursorColor": "#2E7D4F",
+  "cyan": "#1F7A73",
+  "foreground": "#2B3B30",
+  "green": "#2E7D4F",
+  "purple": "#7E5299",
+  "red": "#C44545",
+  "selectionBackground": "#CFE0D1",
+  "white": "#828F84",
+  "yellow": "#B07C1A"
+}

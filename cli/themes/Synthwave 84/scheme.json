@@ -1,0 +1,23 @@
+{
+  "name": "Synthwave 84",
+  "background": "#1E1633",
+  "black": "#2A2045",
+  "blue": "#36F9F6",
+  "brightBlack": "#6D5C99",
+  "brightBlue": "#6EFCFA",
+  "brightCyan": "#5CF5FF",
+  "brightGreen": "#99F7CD",
+  "brightPurple": "#FFA3E6",
+  "brightRed": "#FF6B75",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFE885",
+  "cursorColor": "#FF7EDB",
+  "cyan": "#03EDF9",
+  "foreground": "#F4EEFF",
+  "green": "#72F1B8",
+  "purple": "#FF7EDB",
+  "red": "#FE4450",
+  "selectionBackground": "#46346E",
+  "white": "#E2D9F3",
+  "yellow": "#FEDE5D"
+}

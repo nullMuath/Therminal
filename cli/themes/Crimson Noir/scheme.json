@@ -1,0 +1,23 @@
+{
+  "name": "Crimson Noir",
+  "background": "#140B0E",
+  "black": "#241318",
+  "blue": "#7A9CE8",
+  "brightBlack": "#7A5660",
+  "brightBlue": "#9BB6F5",
+  "brightCyan": "#8CE8E0",
+  "brightGreen": "#9BE8B4",
+  "brightPurple": "#F28BC2",
+  "brightRed": "#FF5470",
+  "brightWhite": "#FFF0F2",
+  "brightYellow": "#FFD08A",
+  "cursorColor": "#FF3B5C",
+  "cyan": "#6CD4CC",
+  "foreground": "#F2DFE2",
+  "green": "#7DD89B",
+  "purple": "#D96BA6",
+  "red": "#E63956",
+  "selectionBackground": "#4A1826",
+  "white": "#DEC5CA",
+  "yellow": "#F5B869"
+}

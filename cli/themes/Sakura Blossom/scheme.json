@@ -1,0 +1,23 @@
+{
+  "name": "Sakura Blossom",
+  "background": "#FFF5F8",
+  "black": "#3D2636",
+  "blue": "#4273B8",
+  "brightBlack": "#7D5E73",
+  "brightBlue": "#5688CC",
+  "brightCyan": "#369C9C",
+  "brightGreen": "#4FA16C",
+  "brightPurple": "#CC56A0",
+  "brightRed": "#E8547B",
+  "brightWhite": "#3D2636",
+  "brightYellow": "#BE8229",
+  "cursorColor": "#D6457C",
+  "cyan": "#288585",
+  "foreground": "#3D2636",
+  "green": "#3E8758",
+  "purple": "#B8428C",
+  "red": "#D63B64",
+  "selectionBackground": "#F5D0DE",
+  "white": "#9E8891",
+  "yellow": "#C27D1D"
+}

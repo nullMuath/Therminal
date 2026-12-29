@@ -1,0 +1,23 @@
+{
+  "name": "Everforest Light",
+  "background": "#FDF6E3",
+  "black": "#5C6A72",
+  "blue": "#3A94C5",
+  "brightBlack": "#708089",
+  "brightBlue": "#3A94C5",
+  "brightCyan": "#349F78",
+  "brightGreen": "#819501",
+  "brightPurple": "#DF5DB4",
+  "brightRed": "#F85552",
+  "brightWhite": "#5C6A72",
+  "brightYellow": "#B58500",
+  "cursorColor": "#5C6A72",
+  "cyan": "#349F78",
+  "foreground": "#5C6A72",
+  "green": "#819501",
+  "purple": "#DF5DB4",
+  "red": "#F85552",
+  "selectionBackground": "#E5DFC5",
+  "white": "#908E79",
+  "yellow": "#B58500"
+}

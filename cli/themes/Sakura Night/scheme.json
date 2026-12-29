@@ -1,0 +1,23 @@
+{
+  "name": "Sakura Night",
+  "background": "#1D1622",
+  "black": "#2C2233",
+  "blue": "#8CB8F7",
+  "brightBlack": "#745E80",
+  "brightBlue": "#ADCFFF",
+  "brightCyan": "#ADEFE9",
+  "brightGreen": "#B0EBC0",
+  "brightPurple": "#FFB8DF",
+  "brightRed": "#FF8FA6",
+  "brightWhite": "#FFF5FA",
+  "brightYellow": "#FFE5B3",
+  "cursorColor": "#FF9EC4",
+  "cyan": "#8CE0DA",
+  "foreground": "#F5E6EE",
+  "green": "#94DBA8",
+  "purple": "#F299C9",
+  "red": "#F56E8A",
+  "selectionBackground": "#47324F",
+  "white": "#E3CEDB",
+  "yellow": "#FAD896"
+}

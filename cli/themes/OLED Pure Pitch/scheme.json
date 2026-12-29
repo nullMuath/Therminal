@@ -1,0 +1,23 @@
+{
+  "name": "OLED Pure Pitch",
+  "background": "#000000",
+  "black": "#181A1F",
+  "blue": "#66B2FF",
+  "brightBlack": "#59606E",
+  "brightBlue": "#94C9FF",
+  "brightCyan": "#8CF2F2",
+  "brightGreen": "#85F2AA",
+  "brightPurple": "#DFB3FF",
+  "brightRed": "#FF8F9B",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFEB9E",
+  "cursorColor": "#FFFFFF",
+  "cyan": "#5CE6E6",
+  "foreground": "#F2F4F7",
+  "green": "#5CE68A",
+  "purple": "#CF8FFF",
+  "red": "#FF6B7A",
+  "selectionBackground": "#2B2F38",
+  "white": "#D8DEE6",
+  "yellow": "#FFE074"
+}

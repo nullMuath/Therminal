@@ -1,0 +1,23 @@
+{
+  "name": "Obsidian Gold",
+  "background": "#111113",
+  "black": "#1F1E22",
+  "blue": "#7AA6D6",
+  "brightBlack": "#635E57",
+  "brightBlue": "#9AC0EB",
+  "brightCyan": "#9AD9D2",
+  "brightGreen": "#A8DDA9",
+  "brightPurple": "#D9B4DE",
+  "brightRed": "#F28B85",
+  "brightWhite": "#FFF9ED",
+  "brightYellow": "#F7D380",
+  "cursorColor": "#E5B95C",
+  "cyan": "#78C2BA",
+  "foreground": "#F2ECE1",
+  "green": "#8AC98E",
+  "purple": "#C295C9",
+  "red": "#E06C65",
+  "selectionBackground": "#3B311E",
+  "white": "#D9D0C1",
+  "yellow": "#E5B95C"
+}

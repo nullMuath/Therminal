@@ -1,0 +1,23 @@
+{
+  "name": "Ember Forge",
+  "background": "#1A1310",
+  "black": "#291E19",
+  "blue": "#6DA6D9",
+  "brightBlack": "#755F54",
+  "brightBlue": "#8FC2F0",
+  "brightCyan": "#8CDCD2",
+  "brightGreen": "#B8DB86",
+  "brightPurple": "#EB9BC3",
+  "brightRed": "#FF745E",
+  "brightWhite": "#FFF4EB",
+  "brightYellow": "#FFC069",
+  "cursorColor": "#FF7A33",
+  "cyan": "#6AC4B8",
+  "foreground": "#F0E2D6",
+  "green": "#9EC46B",
+  "purple": "#D47CA8",
+  "red": "#E85642",
+  "selectionBackground": "#4A2D1E",
+  "white": "#D8C5B6",
+  "yellow": "#FFA640"
+}

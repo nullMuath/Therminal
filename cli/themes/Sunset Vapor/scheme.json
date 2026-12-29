@@ -1,0 +1,23 @@
+{
+  "name": "Sunset Vapor",
+  "background": "#1D1426",
+  "black": "#2C1E38",
+  "blue": "#79A6F6",
+  "brightBlack": "#735D82",
+  "brightBlue": "#9AC0FF",
+  "brightCyan": "#94F2F2",
+  "brightGreen": "#9EF0BE",
+  "brightPurple": "#F09EFF",
+  "brightRed": "#FF7F99",
+  "brightWhite": "#FFF2F7",
+  "brightYellow": "#FFD094",
+  "cursorColor": "#FF7E6B",
+  "cyan": "#6FE0E0",
+  "foreground": "#F5E4EB",
+  "green": "#7CE0A3",
+  "purple": "#E27CF5",
+  "red": "#FF5E7E",
+  "selectionBackground": "#4A2D54",
+  "white": "#E3CED8",
+  "yellow": "#FFB86C"
+}

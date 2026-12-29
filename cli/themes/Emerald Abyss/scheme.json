@@ -1,0 +1,23 @@
+{
+  "name": "Emerald Abyss",
+  "background": "#0A1612",
+  "black": "#12261F",
+  "blue": "#56A8E0",
+  "brightBlack": "#476A5D",
+  "brightBlue": "#7CC2F2",
+  "brightCyan": "#5EE3D4",
+  "brightGreen": "#57E3AA",
+  "brightPurple": "#CFA3F2",
+  "brightRed": "#FF858E",
+  "brightWhite": "#EAF7F1",
+  "brightYellow": "#FAD97A",
+  "cursorColor": "#34D399",
+  "cyan": "#34C9B8",
+  "foreground": "#D2E8DE",
+  "green": "#2CC98B",
+  "purple": "#B884E0",
+  "red": "#E8646E",
+  "selectionBackground": "#183D30",
+  "white": "#B2CFC2",
+  "yellow": "#E8C55A"
+}

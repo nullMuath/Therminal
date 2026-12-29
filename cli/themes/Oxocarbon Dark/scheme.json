@@ -1,0 +1,23 @@
+{
+  "name": "Oxocarbon Dark",
+  "background": "#161616",
+  "black": "#262626",
+  "blue": "#33B1FF",
+  "brightBlack": "#646464",
+  "brightBlue": "#78A9FF",
+  "brightCyan": "#08BDBA",
+  "brightGreen": "#42BE65",
+  "brightPurple": "#BE95FF",
+  "brightRed": "#FF7EB6",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFE97B",
+  "cursorColor": "#FF7EB6",
+  "cyan": "#3DDBD9",
+  "foreground": "#F2F4F8",
+  "green": "#42BE65",
+  "purple": "#BE95FF",
+  "red": "#EE5396",
+  "selectionBackground": "#393939",
+  "white": "#DDE1E6",
+  "yellow": "#FFE97B"
+}

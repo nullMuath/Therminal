@@ -1,0 +1,23 @@
+{
+  "name": "Amethyst Velvet",
+  "background": "#171124",
+  "black": "#241B38",
+  "blue": "#7DA6FF",
+  "brightBlack": "#6B5A93",
+  "brightBlue": "#A1BFFF",
+  "brightCyan": "#94EDF5",
+  "brightGreen": "#94F0C2",
+  "brightPurple": "#D8B4FE",
+  "brightRed": "#FF8CA8",
+  "brightWhite": "#F7F2FF",
+  "brightYellow": "#FFE39E",
+  "cursorColor": "#C084FC",
+  "cyan": "#6CE0E8",
+  "foreground": "#EAE3FA",
+  "green": "#6EE0A8",
+  "purple": "#C084FC",
+  "red": "#F46A8E",
+  "selectionBackground": "#3A2B5C",
+  "white": "#D1C6EB",
+  "yellow": "#F7D47C"
+}

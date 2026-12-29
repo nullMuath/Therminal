@@ -1,0 +1,23 @@
+{
+  "name": "Matcha Zen",
+  "background": "#161D17",
+  "black": "#222E24",
+  "blue": "#79B2CC",
+  "brightBlack": "#556B58",
+  "brightBlue": "#99CAE0",
+  "brightCyan": "#94DEC2",
+  "brightGreen": "#A9E090",
+  "brightPurple": "#D9B4E0",
+  "brightRed": "#F29999",
+  "brightWhite": "#EFF7EC",
+  "brightYellow": "#F2DF99",
+  "cursorColor": "#9ED483",
+  "cyan": "#74C7A8",
+  "foreground": "#DCE8D8",
+  "green": "#8CC973",
+  "purple": "#C296CC",
+  "red": "#E07A7A",
+  "selectionBackground": "#2E4031",
+  "white": "#C2D4BC",
+  "yellow": "#E0C97B"
+}

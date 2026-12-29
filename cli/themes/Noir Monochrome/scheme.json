@@ -1,0 +1,23 @@
+{
+  "name": "Noir Monochrome",
+  "background": "#121212",
+  "black": "#222222",
+  "blue": "#A3A3A3",
+  "brightBlack": "#666666",
+  "brightBlue": "#BDBDBD",
+  "brightCyan": "#EDEDED",
+  "brightGreen": "#E6E6E6",
+  "brightPurple": "#DBDBDB",
+  "brightRed": "#CFCFCF",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFFFFF",
+  "cursorColor": "#FFFFFF",
+  "cyan": "#DCDCDC",
+  "foreground": "#E5E5E5",
+  "green": "#D4D4D4",
+  "purple": "#C7C7C7",
+  "red": "#B8B8B8",
+  "selectionBackground": "#383838",
+  "white": "#CCCCCC",
+  "yellow": "#F0F0F0"
+}

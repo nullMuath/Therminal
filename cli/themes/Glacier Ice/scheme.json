@@ -1,0 +1,23 @@
+{
+  "name": "Glacier Ice",
+  "background": "#15202B",
+  "black": "#1E2E3D",
+  "blue": "#6BB8F5",
+  "brightBlack": "#526D85",
+  "brightBlue": "#94CFFF",
+  "brightCyan": "#8CEBFA",
+  "brightGreen": "#8EEBC6",
+  "brightPurple": "#D2BDFF",
+  "brightRed": "#FF94A8",
+  "brightWhite": "#F5FAFF",
+  "brightYellow": "#FCE5A2",
+  "cursorColor": "#7DD3FC",
+  "cyan": "#62DCF0",
+  "foreground": "#E2EFFA",
+  "green": "#6AD9AE",
+  "purple": "#B99CF5",
+  "red": "#F0738A",
+  "selectionBackground": "#274159",
+  "white": "#C7DDF0",
+  "yellow": "#F0D584"
+}

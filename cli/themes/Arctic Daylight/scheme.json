@@ -1,0 +1,23 @@
+{
+  "name": "Arctic Daylight",
+  "background": "#F4F8FB",
+  "black": "#1E2D3D",
+  "blue": "#0284C7",
+  "brightBlack": "#64748B",
+  "brightBlue": "#0E98CF",
+  "brightCyan": "#0891B2",
+  "brightGreen": "#1E9666",
+  "brightPurple": "#8B5CF6",
+  "brightRed": "#E14B5A",
+  "brightWhite": "#1E2D3D",
+  "brightYellow": "#C48014",
+  "cursorColor": "#0284C7",
+  "cyan": "#0E7490",
+  "foreground": "#1E2D3D",
+  "green": "#158056",
+  "purple": "#7C3AED",
+  "red": "#D93848",
+  "selectionBackground": "#CBE3F5",
+  "white": "#858F9B",
+  "yellow": "#B8730B"
+}

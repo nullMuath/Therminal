@@ -1,0 +1,23 @@
+{
+  "name": "Cyberpunk 2077",
+  "background": "#120B1F",
+  "black": "#1F1433",
+  "blue": "#3B8BFF",
+  "brightBlack": "#6C5595",
+  "brightBlue": "#6EA9FF",
+  "brightCyan": "#66F7FF",
+  "brightGreen": "#5CFFBF",
+  "brightPurple": "#E879F9",
+  "brightRed": "#FF5C8D",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFF55C",
+  "cursorColor": "#FCEE09",
+  "cyan": "#00F0FF",
+  "foreground": "#F0EBFF",
+  "green": "#05FFA1",
+  "purple": "#D946EF",
+  "red": "#FF2A6D",
+  "selectionBackground": "#3A1E5C",
+  "white": "#D9D0F2",
+  "yellow": "#FCEE09"
+}
