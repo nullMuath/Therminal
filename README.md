@@ -7,7 +7,7 @@
 
 **Make Windows Terminal look the way you want.**
 
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4) ![Windows Terminal](https://img.shields.io/badge/Windows%20Terminal-1b1c1f) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207-5391FE) ![Themes](https://img.shields.io/badge/Themes-50-6c7a92) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+[![Version](https://img.shields.io/github/v/release/nullMuath/therminal?label=Version&color=6c7a92)](https://github.com/nullMuath/therminal/releases/latest) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4) ![Windows Terminal](https://img.shields.io/badge/Windows%20Terminal-1b1c1f) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207-5391FE) ![Themes](https://img.shields.io/badge/Themes-50-6c7a92) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 <img src="docs/screenshots/night.webp" width="760" alt="Windows Terminal with the Tokyo Night theme, a planet made of dots and PC details">
 
