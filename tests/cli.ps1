@@ -207,6 +207,24 @@ try {
     }
 
     if (-not $Builds) {
+    # --- hidden and locked files ---
+    $r = New-Root $stock $myProfile; Run --apply -Theme Nord -WithFastfetch | Out-Null
+    [IO.File]::WriteAllText("$r\fastfetch\ascii.txt", 'mine', $utf8); foreach ($f in "$r\fastfetch\ascii.txt", "$r\settings.json", "$r\profile.ps1") { (Get-Item -LiteralPath $f -Force).Attributes = 'Hidden, Archive' }
+    $was = Get-State $r; $o = Run --apply -Theme Dracula -WithFastfetch -FastfetchOnStart -FastfetchAsciiB64 ([Convert]::ToBase64String($utf8.GetBytes('$1new'))); $new = Get-State $r
+    Check 'hidden files can be changed' ($code -eq 0 -and $new -ne $was -and [IO.File]::ReadAllText("$r\fastfetch\ascii.txt") -eq '$1new') $o
+    $o = Run undo; Check 'undo with hidden files' ($code -eq 0 -and (Get-State $r) -eq $was) $o
+    Check 'and they stay hidden' ("$((Get-Item -LiteralPath "$r\fastfetch\ascii.txt" -Force).Attributes)" -match 'Hidden')
+    $o = Run redo; Check 'redo with hidden files' ($code -eq 0 -and (Get-State $r) -eq $new) $o
+    $count = @(Get-ChildItem "$r\data\backups").Count
+    $lock = [IO.File]::Open("$r\fastfetch\ascii.txt", 'Open', 'Read', 'Read')
+    try {
+        $o = Run undo; Check 'undo with a locked file changes nothing' ($code -eq 1 -and $o -match 'Nothing was changed' -and (Get-State $r) -eq $new) $o
+        Check 'and keeps the backup, with no half made redo' (@(Get-ChildItem "$r\data\backups").Count -eq $count -and -not (Get-ChildItem "$r\data\redo" -ErrorAction SilentlyContinue))
+    } finally { $lock.Close() }
+    $o = Run undo; Check 'undo works once the file is free' ($code -eq 0 -and (Get-State $r) -eq $was) $o
+    $lock = [IO.File]::Open("$r\settings.json", 'Open', 'Read', 'Read')
+    try { $o = Run --apply -Theme Matrix -WithFastfetch -FastfetchOnStart; Check 'a locked settings file puts everything back' ($code -eq 1 -and $o -match 'Everything is as it was' -and (Get-State $r) -eq $was) $o } finally { $lock.Close() }
+
     # --- the restore point the installer saves ---
     $r = New-Root $stock $myProfile; $before = Get-State $r
     $o = Run --save-original; Check 'installer restore point' ($code -eq 0 -and $o -match 'Saved a restore point' -and (Test-Path "$r\data\original\backup.json") -and (Get-State $r) -eq $before) $o

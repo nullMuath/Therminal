@@ -37,26 +37,53 @@ function Show-Shortcuts {
     Write-Host ''
 }
 
-# The prompt in this window can change right away. Everything else in the profile needs a new tab.
+function Test-ScriptsBlocked {
+    $policy = Get-ExecutionPolicy
+    if ($env:THERMINAL_VIA_CMD) { $policy = @('CurrentUser', 'LocalMachine' | ForEach-Object { Get-ExecutionPolicy -Scope $_ } | Where-Object { $_ -ne 'Undefined' }) + 'Restricted' | Select-Object -First 1 }
+    return $policy -in 'Restricted', 'AllSigned'
+}
+
+# Makes the open window look like a new tab: a clean screen, the startup screen, the prompt and the
+# suggestions. Windows Terminal picks up colors and effects by itself. Text from before stays above,
+# you can scroll up to it, and nothing that runs in other tabs is touched.
+function Update-Window($Paths) {
+    if ([Console]::IsOutputRedirected -or $Host.Name -ne 'ConsoleHost' -or ($env:THERMINAL_TEST_ROOT -and -not $env:THERMINAL_TEST_SCREEN)) { return }
+    # a problem here must never look like the change itself failed
+    try {
+        $prof = Read-Text $Paths.profile; $ours = $prof.Contains($script:Blocks.startup[0])
+        $e = [char]27; [Console]::Write("$e[0m$e[2J$e[H")
+        $exe = Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not (Test-ScriptsBlocked) -and $exe) {
+            # straight to the screen. Through PowerShell it would lose its colors
+            function fastfetch { $more = @{}; if ($args) { $more.ArgumentList = $args }; Start-Process $exe.Source -NoNewWindow -Wait @more }
+            if ($ours) { & ([scriptblock]::Create((Get-StartupBody $Paths -OnlyShow))) }
+            elseif ($prof -match '(?im)^[^#\r\n]*\bfastfetch\b') {
+                # your own line, with the config file it names
+                $file = [regex]::Match($prof, '(?im)^[^#\r\n]*\bfastfetch\b[^\r\n]*?\s(?:-c|--config)\s+["'']?([^"''\r\n$]+?\.jsonc?)\b').Groups[1].Value
+                if ($file -and (Test-Path -LiteralPath $file)) { fastfetch -c "`"$file`"" } else { fastfetch }
+            }
+        }
+        Update-LivePrompt $Paths
+        if (-not $env:THERMINAL_VIA_CMD -and $prof.Contains($script:Blocks.typing[0]) -and (Get-Module PSReadLine).Version -ge [version]'2.2.0') { . "$here\shell\typing.ps1" }
+    } catch { }
+}
 function Update-LivePrompt($Paths) {
-    if ($env:THERMINAL_VIA_CMD -or $env:THERMINAL_TEST_ROOT) { return }
+    if ($env:THERMINAL_VIA_CMD) { return }
     $m = [regex]::Match((Read-Text $Paths.profile), '(?s)# >>> therminal prompt >>>\r?\n(.*?)\r?\n# <<< therminal prompt <<<')
     if ($m.Success) { $global:TherminalPath = $null; . ([scriptblock]::Create($m.Groups[1].Value)) }
     elseif ("$function:global:prompt" -match 'TherminalPath') { function global:prompt { "PS $($executionContext.SessionState.Path.CurrentLocation)$('>' * ($nestedPromptLevel + 1)) " } }
 }
 function Show-ProfileHint($Paths) {
-    $policy = Get-ExecutionPolicy
-    if ($env:THERMINAL_VIA_CMD) { $policy = @('CurrentUser', 'LocalMachine' | ForEach-Object { Get-ExecutionPolicy -Scope $_ } | Where-Object { $_ -ne 'Undefined' }) + 'Restricted' | Select-Object -First 1 }
-    if ($policy -in 'Restricted', 'AllSigned') {
+    if (Test-ScriptsBlocked) {
         Say 'PowerShell is set to block scripts, so your prompt and startup screen will not load yet. To allow them:' 'Yellow'
         Say 'Set-ExecutionPolicy -Scope CurrentUser RemoteSigned' 'White'
-    } else { Say 'Open a new tab to see everything.' }
+    } elseif ($env:THERMINAL_VIA_CMD) { Say 'Open a new tab to see your prompt.' }
 }
 
 function Use-Build($Paths, $o, [string]$Reason) {
     if (-not $Reason) { $Reason = if ($o.Contains('SaveAs')) { "Saved and applied '$($o.SaveAs)'" } elseif ($o.Contains('Theme')) { "Applied $($o.Theme)" } else { 'Changed the look' } }
     $script = Invoke-Apply $Paths $o $Reason
-    if ($script) { Update-LivePrompt $Paths; Show-ProfileHint $Paths }
+    if ($script) { Show-ProfileHint $Paths }
     Say "To go back: therminal undo"
 }
 
@@ -66,10 +93,10 @@ function Step-Back($Paths) {
     $last = $list[0]; $why = (Read-Text "$($last.FullName)\backup.json" | ConvertFrom-Json).reason
     $to = Get-NewFolder "$($Paths.data)\redo"
     New-Backup $Paths $why $to | Out-Null
-    Restore-Backup $last.FullName
+    try { Restore-Backup $last.FullName } catch { Remove-Item -LiteralPath $to -Recurse -Force; throw }
     # the backup moves next to its redo copy, so another undo goes one step further back
     Move-Item -LiteralPath $last.FullName -Destination "$to\undo"
-    Write-Log $Paths "Undid: $why"; Update-LivePrompt $Paths
+    Write-Log $Paths "Undid: $why"; Update-Window $Paths
     Say "Undid: $why" 'Green'; Say 'Changed your mind? therminal redo'
 }
 function Step-Forward($Paths) {
@@ -80,7 +107,7 @@ function Step-Forward($Paths) {
     Restore-Backup $next.FullName
     Move-Item -LiteralPath "$($next.FullName)\undo" -Destination (Get-NewFolder "$($Paths.data)\backups")
     Remove-Item -LiteralPath $next.FullName -Recurse -Force
-    Write-Log $Paths "Redid: $why"; Update-LivePrompt $Paths
+    Write-Log $Paths "Redid: $why"; Update-Window $Paths
     Say "Redid: $why" 'Green'
 }
 function Restore-Named($Paths, [string]$Which) {
@@ -95,7 +122,7 @@ function Restore-Named($Paths, [string]$Which) {
     }
     # restoring is a change too, so it can be undone
     Save-BeforeChange $Paths "Restored $what" | Out-Null
-    Restore-Backup $dir; Write-Log $Paths "Restored $what"; Update-LivePrompt $Paths
+    Restore-Backup $dir; Write-Log $Paths "Restored $what"; Update-Window $Paths
     Say "Restored $what." 'Green'; Say 'To go back: therminal undo'
 }
 
@@ -163,7 +190,7 @@ function Invoke-Therminal([object[]]$a) {
         '^reset-prompt$' {
             $text = Set-Block (Read-Text $Paths.profile) 'prompt' $null
             Save-BeforeChange $Paths 'Removed the prompt' | Out-Null
-            Save-Profile $Paths $text; Write-Log $Paths 'Removed the prompt'; Update-LivePrompt $Paths
+            Save-Profile $Paths $text; Write-Log $Paths 'Removed the prompt'; Update-Window $Paths
             Say 'Your prompt is back to normal.' 'Green'; return
         }
         '^(add-schemes|install-all)$' {

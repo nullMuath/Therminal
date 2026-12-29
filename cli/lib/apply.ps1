@@ -114,15 +114,19 @@ function Repair-Fastfetch($Paths, $Scheme, [bool]$Light, $Anchors) {
     if ($changed) { return ConvertTo-Json $c -Depth 12 }
 }
 
-$script:StartupBody = @'
-if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsOutputRedirected -and [Environment]::UserInteractive -and (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue)) {
-    if ([Console]::CursorTop -le 7) { Clear-Host }
+# Draws the startup screen, in new tabs and in the window a change was made in
+$script:ShowBody = @'
     # with a big font or a narrow window the picture would push the text off the screen, so only the text is shown
     if (& { try {
         $conf = [IO.File]::ReadAllText(__CONFIG__); if ($conf -notmatch '__ART__' -or $conf -match '"position":\s*"top"') { return $false }
         $art = ([IO.File]::ReadAllText(__FILE__) -replace '\$\d', '') -split '\r?\n' | Measure-Object Length -Maximum
         [Console]::WindowWidth -lt $art.Maximum + 42
     } catch { $false } }) { fastfetch --logo none } else { fastfetch }
+'@
+$script:StartupBody = @'
+if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsOutputRedirected -and [Environment]::UserInteractive -and (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue)) {
+    if ([Console]::CursorTop -le 7) { Clear-Host }
+__SHOW__
     # a slow start makes PowerShell print how long your profile took. The first prompt removes that line.
     $global:TherminalPrompt = $function:prompt; $global:TherminalFirst = $true
     function global:prompt {
@@ -156,8 +160,9 @@ function Hide-LoadTime($Json, [bool]$Core) {
         }
     }
 }
-function Get-StartupBody($Paths) {
-    return $script:StartupBody.Replace('__CONFIG__', (Get-Quoted $Paths.fastfetch)).Replace('__FILE__', (Get-Quoted $Paths.ascii)).Replace('__ART__', [regex]::Escape((Split-Path -Leaf $Paths.ascii)))
+function Get-StartupBody($Paths, [switch]$OnlyShow) {
+    $body = if ($OnlyShow) { $script:ShowBody } else { $script:StartupBody.Replace('__SHOW__', $script:ShowBody) }
+    return $body.Replace('__CONFIG__', (Get-Quoted $Paths.fastfetch)).Replace('__FILE__', (Get-Quoted $Paths.ascii)).Replace('__ART__', [regex]::Escape((Split-Path -Leaf $Paths.ascii)))
 }
 
 function Get-FastfetchText($Paths, $Scheme, [bool]$Light, $Anchors) {
@@ -343,7 +348,7 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
         Restore-Backup $backup; Remove-Item -LiteralPath $backup -Recurse -Force
         throw "$($_.Exception.Message) Everything is as it was."
     }
-    Write-Log $Paths $Reason
+    Write-Log $Paths $Reason; Update-Window $Paths
     foreach ($x in $done) { Say $x 'Green' }
     if (-not $done.Count) { Say 'Window settings' 'Green' }
     foreach ($x in $notes) { Say $x 'Yellow' }

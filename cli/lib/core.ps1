@@ -67,6 +67,14 @@ function Read-Text([string]$Path) {
     catch { return [Text.Encoding]::Default.GetString($bytes) }
 }
 
+# Fills a file in place. Windows refuses to create over a hidden file, so one that exists is emptied
+# and filled again, which also keeps its attributes and links.
+function Write-Bytes([string]$Path, [byte[]]$Bytes) {
+    $mode = if (Test-Path -LiteralPath $Path) { [IO.FileMode]::Open } else { [IO.FileMode]::CreateNew }
+    $f = New-Object IO.FileStream($Path, $mode, [IO.FileAccess]::Write, [IO.FileShare]::Read)
+    try { $f.SetLength(0); $f.Write($Bytes, 0, $Bytes.Length) } finally { $f.Dispose() }
+}
+
 # Writes next to the target first, then swaps, so a crash never leaves half a file.
 function Write-Text([string]$Path, [string]$Text, [switch]$Bom) {
     $dir = Split-Path -Parent $Path
@@ -81,7 +89,7 @@ function Write-Text([string]$Path, [string]$Text, [switch]$Bom) {
         [IO.File]::WriteAllText($tmp, $Text, $enc)
         if ([IO.File]::ReadAllText($tmp) -cne $Text) { throw "Could not write $Path correctly. Nothing was changed." }
         if (-not (Test-Path -LiteralPath $real)) { [IO.File]::Move($tmp, $real) }
-        else { try { [IO.File]::Replace($tmp, $real, [NullString]::Value) } catch { [IO.File]::Copy($tmp, $real, $true) } }
+        else { try { [IO.File]::Replace($tmp, $real, [NullString]::Value) } catch { Write-Bytes $real ([IO.File]::ReadAllBytes($tmp)) } }
     } finally {
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
     }
@@ -152,6 +160,18 @@ function Get-Backups($Paths) {
     return @(Get-ChildItem -LiteralPath $dir -Directory | Where-Object { Test-Path -LiteralPath "$($_.FullName)\backup.json" } | Sort-Object Name -Descending)
 }
 
+# $null stands for a file that is not there
+function Test-SameBytes($A, $B) {
+    if ($null -eq $A -or $null -eq $B) { return ($null -eq $A -and $null -eq $B) }
+    return [Linq.Enumerable]::SequenceEqual([byte[]]$A, [byte[]]$B)
+}
+function Set-FileBytes([string]$Path, $Bytes) {
+    if ($null -eq $Bytes) { if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force }; return }
+    $dir = Split-Path -Parent $Path
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    Write-Bytes $Path $Bytes
+}
+
 function Restore-Backup([string]$Folder) {
     $meta = Read-Text (Join-Path $Folder 'backup.json') | ConvertFrom-Json
     # check everything first, so a damaged backup changes nothing
@@ -159,13 +179,18 @@ function Restore-Backup([string]$Folder) {
         $copy = Join-Path $Folder $i.id
         if ($i.existed -and -not (Test-Path -LiteralPath $copy)) { throw "This backup is missing its copy of $($i.path). Nothing was changed." }
     }
+    # all files or none: when one cannot be written, the ones before it go back to how they were
+    $was = New-Object Collections.Generic.List[object]
     foreach ($i in $meta.items) {
-        $copy = Join-Path $Folder $i.id
-        if ($i.existed) {
-            $dir = Split-Path -Parent $i.path
-            if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-            [IO.File]::WriteAllBytes($i.path, [IO.File]::ReadAllBytes($copy))
-        } elseif (Test-Path -LiteralPath $i.path) { Remove-Item -LiteralPath $i.path -Force }
+        $now = $null; if (Test-Path -LiteralPath $i.path) { $now = [IO.File]::ReadAllBytes($i.path) }
+        $want = $null; if ($i.existed) { $want = [IO.File]::ReadAllBytes((Join-Path $Folder $i.id)) }
+        if (Test-SameBytes $now $want) { continue }
+        $was.Insert(0, @{ path = $i.path; bytes = $now })
+        try { Set-FileBytes $i.path $want } catch {
+            $why = $_.Exception.GetBaseException().Message
+            foreach ($x in $was) { try { Set-FileBytes $x.path $x.bytes } catch { } }
+            throw "Could not write $($i.path). Nothing was changed. $why"
+        }
     }
 }
 
