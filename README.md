@@ -11,7 +11,7 @@
 
 <img src="docs/screenshots/night.webp" width="760" alt="Windows Terminal with the Tokyo Night theme, a planet made of dots and PC details">
 
-[Features](#features) • [Screenshots](#screenshots) • [Installation](#installation) • [Usage](#usage) • [Update](#update) • [Uninstall](#uninstall) • [Documentation](#documentation)
+[Website](https://therminal-dev.vercel.app) • [Features](#features) • [Screenshots](#screenshots) • [Installation](#installation) • [Usage](#usage) • [Update](#update) • [Uninstall](#uninstall) • [Documentation](#documentation)
 
 </div>
 
@@ -80,7 +80,7 @@ Want to read the code first? Download this repository and run `install.ps1` from
 
 ## Usage
 
-1. Open the studio with `therminal studio`, or start from a theme with `therminal 'Tokyo Night'`.
+1. Open the [studio](https://therminal-dev.vercel.app/studio) with `therminal studio`, or start from a theme with `therminal 'Tokyo Night'`.
 2. Change what you like and press **Copy command**.
 3. Paste it into PowerShell. The window refreshes with your new look.
 4. Changed your mind? Run `therminal undo`.
@@ -124,6 +124,7 @@ winget uninstall Fastfetch-cli.Fastfetch
 
 ## Documentation
 
+- [Guide](https://therminal-dev.vercel.app/guide): how to install and use everything
 - [Commands](docs/COMMANDS.md): everything `therminal` can do
 - [What it changes](docs/CHANGES.md): every file it touches, and how to go back
 

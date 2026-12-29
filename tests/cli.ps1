@@ -286,6 +286,7 @@ try {
     Check 'uninstall cleans the profile' ([IO.File]::ReadAllText("$r\profile.ps1") -eq $myProfile) $o
     Check 'uninstall turns our effects off' (-not $j.profiles.defaults.'experimental.pixelShaderPath' -and $j.profiles.defaults.colorScheme -eq 'Nord')
     foreach ($c in 'help', 'shortcuts', 'list', 'version', 'log') { $o = Run $c; Check $c ($code -eq 0 -and $o.Length -gt 5) $o }
+    foreach ($c in 'studio', 'guide') { $o = Run $c; Check "$c opens the address in site.txt" ($code -eq 0 -and $o -match "https://[a-z0-9.-]+/$c") $o }
     $env:THERMINAL_SITE = 'https://site.example/'; $o = Run studio; $env:THERMINAL_SITE = $null; Check 'studio opens our site' ($code -eq 0 -and $o -match 'https://site\.example/studio') $o
     $o = Run nope; Check 'unknown theme' ($code -eq 1 -and $o -match 'no theme called') $o
     $o = Run catppuccin; Check 'unclear theme name' ($code -eq 1 -and $o -match 'could be') $o

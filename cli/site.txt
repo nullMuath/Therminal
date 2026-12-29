@@ -1,2 +1,3 @@
-Put the website's address on its own line below. It has to start with https://
+The website's address goes on its own line below. It has to start with https://
 
+https://therminal-dev.vercel.app
