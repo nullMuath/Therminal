@@ -15,7 +15,7 @@
 
 </div>
 
-Pick one of 50 themes or build your own in the browser, copy one command and paste it into PowerShell. If you don't like it, `therminal undo` puts everything back.
+Therminal lets you customize Windows Terminal the way you like. It's a PowerShell CLI that edits `settings.json`, your PowerShell `$PROFILE` and your Fastfetch config, and backs them up before every change. [Full list of changes](docs/CHANGES.md)
 
 ## Features
 
