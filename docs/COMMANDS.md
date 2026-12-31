@@ -3,6 +3,7 @@
 | Command | What it does |
 |---|---|
 | `therminal studio` | opens the studio in your browser |
+| `therminal edit` | opens the look you have now in the studio |
 | `therminal guide` | opens the guide |
 | `therminal list` | lists every theme, yours included |
 | `therminal 'Tokyo Night'` | uses a theme |

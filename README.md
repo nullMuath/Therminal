@@ -41,10 +41,12 @@ Click one to open it in the studio, or [see them all](https://therminal-dev.verc
 ## Studio
 
 <p align="center">
-  <a href="https://therminal-dev.vercel.app/studio"><img src="docs/screenshots/studio.webp" width="820" alt="The Therminal studio, with builds on the left and a live terminal preview"></a>
+  <a href="https://therminal-dev.vercel.app/studio"><img src="docs/screenshots/studio.webp" width="820" alt="The Therminal studio, in its simple view, with looks on the left and a live terminal preview"></a>
 </p>
 
-Change the colors, font, window, effects, prompt and startup screen, and see it right away. When you like a look, `therminal save 'My look'` keeps it and `therminal 'My look'` brings it back.
+Change the colors, font, window, effects, prompt and startup screen, and see it right away. It starts with a few simple steps, and **Advanced** has every setting.
+
+Want to change the look you already have? `therminal edit` opens the studio with it. When you like a look, `therminal save 'My look'` keeps it and `therminal 'My look'` brings it back.
 
 ## Typing
 
@@ -103,6 +105,7 @@ The installer offers the ones you don't have, and `therminal extras` does the sa
 
 | Command | What it does |
 |---|---|
+| `therminal edit` | opens the look you have now in the studio |
 | `therminal list` | lists every theme |
 | `therminal font 'Fira Code'` | changes the font |
 | `therminal suggestions list` | shows suggestions as a list (`inline`, `list` or `off`) |

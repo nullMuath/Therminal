@@ -21,7 +21,7 @@ function Show-Help {
     Write-Host ''
     Write-Host '  therminal' -ForegroundColor White
     $rows = @(
-        @('studio', 'open the studio in your browser'), @('guide', 'open the guide'), @('list', 'list every theme, yours included'), @("'Tokyo Night'", 'use a theme'), @('--apply <code>', 'use a build from the studio'),
+        @('studio', 'open the studio in your browser'), @('edit', 'open the look you have now in the studio'), @('guide', 'open the guide'), @('list', 'list every theme, yours included'), @("'Tokyo Night'", 'use a theme'), @('--apply <code>', 'use a build from the studio'),
         @('--apply', 'the same, read from your clipboard'), $null,
         @("save 'name'", 'keep everything you see now under a name'), @("'name'", 'bring it back'), @('saved', 'list the looks you saved'), @("delete 'name'", 'delete one of them'), $null,
         @('undo', 'go back one change'), @('redo', 'go forward again'), @('backups', 'list every backup'), @('restore <number>', 'go back to one of them'), @('restore original', 'go back to before Therminal'), $null,
@@ -191,6 +191,10 @@ function Invoke-Therminal([object[]]$a) {
             New-Backup $Paths 'Before Therminal changed anything' $dir | Out-Null
             Say 'Saved a restore point of your current settings' 'Green'; return
         }
+        '^edit$' {
+            if (-not $Site) { throw 'This copy of Therminal does not know its website yet. Put the address in cli\site.txt.' }
+            . "$here\edit.ps1"; Open-Edit $Paths $Site; return
+        }
         '^undo$' { Step-Back $Paths; return }
         '^redo$' { Step-Forward $Paths; return }
         '^(backups|history)$' {
@@ -217,7 +221,7 @@ function Invoke-Therminal([object[]]$a) {
             $name = ($rest -join ' ').Trim().Trim("'"); if (-not $name -and (Test-CanAsk)) { $name = "$(Read-Host '  Name for this look')".Trim() }
             if (-not $name) { throw "Give it a name: therminal save 'My look'" }
             try { $name = Read-Value 'Name' 'name' $name } catch { throw "Use a plain name, without \ / : * ? "" < > |. To add a command to your menu: therminal add 'name' 'command'" }
-            if ($name -in 'help', 'shortcuts', 'keys', 'studio', 'open', 'builder', 'guide', 'version', 'list', 'themes', 'apply', 'paste', 'undo', 'redo', 'backups', 'history', 'restore', 'focus', 'suggestions', 'menu', 'history-search', 'save', 'add', 'forget', 'delete', 'commands', 'reset-prompt', 'log', 'logs', 'extras', 'font', 'fonts', 'update', 'uninstall') { throw "'$name' is already a Therminal command. Pick another name." }
+            if ($name -in 'help', 'shortcuts', 'keys', 'studio', 'edit', 'open', 'builder', 'guide', 'version', 'list', 'themes', 'apply', 'paste', 'undo', 'redo', 'backups', 'history', 'restore', 'focus', 'suggestions', 'menu', 'history-search', 'save', 'add', 'forget', 'delete', 'commands', 'reset-prompt', 'log', 'logs', 'extras', 'font', 'fonts', 'update', 'uninstall') { throw "'$name' is already a Therminal command. Pick another name." }
             $there = Test-Path -LiteralPath "$(Get-LookDir $Paths $name)\scheme.json"
             if ($there -and (Test-CanAsk) -and (Read-Host "  You already have '$name'. Replace it with what you see now? (y/n)") -notmatch '^y') { Say 'Nothing was changed.'; return }
             Save-Look $Paths $name; Write-Log $Paths "Saved the look '$name'"

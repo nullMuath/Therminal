@@ -41,7 +41,7 @@ Register-ArgumentCompleter -CommandName therminal, therminal.ps1, therminal.cmd 
     if ($word -and $parts.Count) { $parts = @($parts | Select-Object -SkipLast 1) }
     $w = "$word".Trim("'", '"')
     $themes = { foreach ($d in "$($TherminalTyping.App)\themes", "$($TherminalTyping.Data)\themes") { if (Test-Path -LiteralPath $d) { [IO.Directory]::GetDirectories($d) | ForEach-Object { "'$([IO.Path]::GetFileName($_).Replace("'", "''"))'" } } } }
-    $list = if (-not $parts.Count) { @('studio', 'guide', 'list', '--apply', 'undo', 'redo', 'backups', 'restore', 'focus', 'suggestions', 'menu', 'history-search', 'save', 'saved', 'delete', 'add', 'forget', 'commands', 'no-effects', 'reset-prompt', 'shortcuts', 'font', 'extras', 'log', 'update', 'uninstall', 'help') + @(& $themes) }
+    $list = if (-not $parts.Count) { @('studio', 'edit', 'guide', 'list', '--apply', 'undo', 'redo', 'backups', 'restore', 'focus', 'suggestions', 'menu', 'history-search', 'save', 'saved', 'delete', 'add', 'forget', 'commands', 'no-effects', 'reset-prompt', 'shortcuts', 'font', 'extras', 'log', 'update', 'uninstall', 'help') + @(& $themes) }
     elseif ($parts[-1] -eq '-Theme') { & $themes }
     elseif ($parts[0] -eq 'restore') { 'original', '1', '2', '3' }
     elseif ($parts[0] -in 'focus', 'menu', 'history-search') { 'on', 'off' }

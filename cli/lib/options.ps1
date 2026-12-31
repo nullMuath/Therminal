@@ -151,7 +151,9 @@ function Read-CommandText([string]$Text) {
 }
 function Read-Literal($Ast) {
     # ConstantExpressionAst covers numbers and plain strings. Variables and expressions are refused.
-    if ($Ast -is [Management.Automation.Language.ConstantExpressionAst]) { return $Ast.Value }
+    # PowerShell 7 reads 24s as the number 24, so numbers are taken as they were written.
+    if ($Ast -is [Management.Automation.Language.StringConstantExpressionAst]) { return $Ast.Value }
+    if ($Ast -is [Management.Automation.Language.ConstantExpressionAst]) { return $Ast.Extent.Text }
     throw "'$($Ast.Extent.Text)' is code, not a value, so nothing was run."
 }
 

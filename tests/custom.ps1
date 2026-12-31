@@ -7,7 +7,7 @@ $repo = Split-Path -Parent $PSScriptRoot
 $work = Join-Path ([IO.Path]::GetTempPath()) ("therminal-test-" + [Guid]::NewGuid().ToString('N'))
 $script:pass = 0; $script:fail = 0
 function Check([string]$What, [bool]$Ok, [string]$More = '') { if ($Ok) { $script:pass++ } else { $script:fail++; Write-Host "FAIL  $What  $More" -ForegroundColor Red } }
-$utf8 = New-Object Text.UTF8Encoding($false); $old = $env:THERMINAL_TEST_ROOT
+$utf8 = New-Object Text.UTF8Encoding($false); $old = $env:THERMINAL_TEST_ROOT; $oldSite = $env:THERMINAL_SITE
 $stock = '{ "actions": [ { "command": "find", "keys": "ctrl+shift+f" } ], "profiles": { "list": [ { "name": "Windows PowerShell" } ] }, "schemes": [], "themes": [] }'
 function New-Root { $r = Join-Path $work ([Guid]::NewGuid().ToString('N')); New-Item -ItemType Directory $r -Force | Out-Null; $env:THERMINAL_TEST_ROOT = $r; [IO.File]::WriteAllText("$r\settings.json", $stock, $utf8); return $r }
 function Run { $o = & "$repo\cli\bin\therminal.ps1" @args 6>&1 2>&1 | Out-String; $script:code = $LASTEXITCODE; return $o }
@@ -34,6 +34,29 @@ try {
     foreach ($s in @('24', '\d\d:\d\d'), @('24s', '\d\d:\d\d:\d\d'), @('12', '\d{1,2}:\d\d\s?[AP]M'), @('date', '\d')) {
         $r = New-Root; $o = Run --apply -PromptMode custom-only @all -PromptParts 'time,symbol' -TimeStyle $s[0]; $p = Show-Prompt $r; Check "clock style $($s[0])" ($code -eq 0 -and -not $errors -and $p -match $s[1]) $p
     }
+    $r = New-Root; $ms = New-Object IO.MemoryStream; $z = New-Object IO.Compression.DeflateStream($ms, [IO.Compression.CompressionMode]::Compress, $true); $b = $utf8.GetBytes('-PromptMode custom-only -PromptParts ''time,symbol'' -TimeStyle 24s'); $z.Write($b, 0, $b.Length); $z.Dispose()
+    $o = Run --apply ('th1_' + [Convert]::ToBase64String($ms.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_')); $p = Show-Prompt $r; Check 'seconds in a pasted command' ($code -eq 0 -and $p -match '\d\d:\d\d:\d\d') "$p $o"
+
+    # --- therminal edit ---
+    $env:THERMINAL_SITE = 'http://localhost'
+    function Get-Edit([string]$Root) {
+        if ([IO.File]::ReadAllText("$Root\data\edit.html") -notmatch 'http://localhost/studio#edit=th1_([\w-]+)') { return '' }
+        $b = $Matches[1].Replace('-', '+').Replace('_', '/'); $in = New-Object IO.MemoryStream(, [Convert]::FromBase64String($b.PadRight($b.Length + (4 - $b.Length % 4) % 4, '=')))
+        $z = New-Object IO.Compression.DeflateStream($in, [IO.Compression.CompressionMode]::Decompress); $x = New-Object IO.StreamReader($z, $utf8); try { return $x.ReadToEnd() } finally { $x.Dispose() }
+    }
+    $r = New-Root; $o = Run edit; $e = Get-Edit $r
+    Check 'edit on a new PC' ($code -eq 0 -and $e -match "-Theme 'Campbell'" -and $e -match '-NoShader' -and $e -notmatch 'PromptMode|Fastfetch' -and $e -match '-Suggestions off') "$e $o"
+    $r = New-Root; $null = Run --apply -Theme Nord -PromptMode custom-only -PromptText "it's" -PromptSymbol '$x' -Glow 30; $was = [IO.File]::ReadAllText("$r\settings.json"); $o = Run edit; $e = Get-Edit $r
+    Check 'edit shows the look you have' ($code -eq 0 -and $e -match "-Theme 'Nord'" -and $e -match "-PromptText 'it''s'" -and $e.Contains("-PromptSymbol '`$x'") -and $e -match "-Glow '30'") "$e $o"
+    Check 'and changes nothing' ([IO.File]::ReadAllText("$r\settings.json") -ceq $was)
+    $null = Run --apply -Theme Dracula; $null = Run undo; $null = Run edit; Check 'edit after an undo' ((Get-Edit $r) -match "-Theme 'Nord'")
+    $j = Read-Json "$r\settings.json"; $j.profiles.defaults.opacity = 61; $j.profiles.defaults.'experimental.pixelShaderPath' = 'C:\mine.hlsl'; [IO.File]::WriteAllText("$r\settings.json", (ConvertTo-Json $j -Depth 20), $utf8)
+    New-Item -ItemType Directory "$r\fastfetch" -Force | Out-Null; [IO.File]::WriteAllText("$r\fastfetch\config.jsonc", '{ "modules": [ { "type": "command", "text": "calc" } ] }', $utf8); [IO.File]::AppendAllText("$r\profile.ps1", "`nfastfetch`n", $utf8)
+    $o = Run edit; $e = Get-Edit $r
+    Check 'edit sees what you changed by hand' ($code -eq 0 -and $e -match "-Opacity '61'") "$e $o"
+    Check 'edit says what is not from Therminal' ($e -match '-NoShader' -and $e -notmatch 'FastfetchB64' -and $o -match 'effects do not come' -and $o -match 'startup screen does not come') $o
+    $null = Run save 'my look'; $null = Run 'my look'; $o = Run edit; Check 'edit keeps the name of your look' ((Get-Edit $r) -match "-SaveAs 'my look'") $o
+
     foreach ($n in 0, 1, 3) {
         $r = New-Root; $o = Run --apply -PromptMode two-line-left @all -LinesAbove $n -LinesBelow $n; $p = (Show-Prompt $r "Set-Location `$env:WINDIR") -replace "`r", ''
         $at = $p.IndexOf($env:WINDIR, [StringComparison]::OrdinalIgnoreCase); $above = [regex]::Matches($p.Substring(0, [Math]::Max(0, $at)), "`n").Count; $below = [regex]::Matches($p.Substring([Math]::Max(0, $at)), "`n").Count
@@ -137,7 +160,7 @@ try {
     $o = Run font consolas; Check 'use a font by name' ($code -eq 0 -and (Read-Json "$r\settings.json").profiles.defaults.font.face -eq 'Consolas') $o
     $o = Run font papyrus; Check 'an unknown font' ($code -eq 1) $o
 } finally {
-    $env:THERMINAL_TEST_ROOT = $old; $env:THERMINAL_FONTS = $null
+    $env:THERMINAL_SITE = $oldSite; $env:THERMINAL_TEST_ROOT = $old; $env:THERMINAL_FONTS = $null
     if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 }
 Write-Host "PowerShell $($PSVersionTable.PSVersion): $($script:pass) passed, $($script:fail) failed"

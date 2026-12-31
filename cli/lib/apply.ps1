@@ -474,7 +474,7 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
             $dir = "$($Paths.data)\themes\$($o.SaveAs)"; $fx = [ordered]@{}
             foreach ($n in $fxOn + 'GlowRadius', 'ScanlineDensity', 'FxColor') { if ($fxText -and $o.Contains($n)) { $fx[$n] = $o[$n] } }
             Write-Text "$dir\scheme.json" (ConvertTo-Json $scheme)
-            Write-Text "$dir\theme.json" (ConvertTo-Json ([ordered]@{ mode = $(if ($json.theme -in 'dark', 'light') { $json.theme } else { 'dark' }); useAcrylic = [bool]$d.useAcrylic; opacity = $(if ($d.opacity) { $d.opacity } else { 100 }); fx = $fx }))
+            Write-Text "$dir\theme.json" (ConvertTo-Json ([ordered]@{ mode = $(if ($json.theme -in 'dark', 'light') { $json.theme } else { 'dark' }); useAcrylic = [bool]$d.useAcrylic; opacity = $(if ($d.opacity) { $d.opacity } else { 100 }); fx = $fx; base = $(if ($theme) { $theme.Name } else { '' }) }))
             $done.Add("Saved as '$($o.SaveAs)'. Use it any time with: therminal '$($o.SaveAs)'")
         }
     } catch {
