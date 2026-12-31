@@ -1,137 +1,123 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
-  <img src="docs/logo.png" width="420" alt="Therminal">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.webp">
+  <img src="docs/banner-light.webp" alt="Therminal, with five different Windows Terminal looks above its name">
 </picture>
 
-**Make Windows Terminal look the way you want.**
+Make Windows Terminal look the way you want.
 
-[![Version](https://img.shields.io/github/v/release/nullMuath/therminal?label=Version&color=6c7a92)](https://github.com/nullMuath/therminal/releases/latest) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4) ![Windows Terminal](https://img.shields.io/badge/Windows%20Terminal-1b1c1f) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207-5391FE) ![Themes](https://img.shields.io/badge/Themes-100-6c7a92) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+[![Version](https://img.shields.io/github/v/release/nullMuath/Therminal?label=Version&color=6c7a92)](https://github.com/nullMuath/Therminal/releases/latest) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-6c7a92) [![License](https://img.shields.io/badge/License-MIT-6c7a92)](LICENSE)
 
-<img src="docs/screenshots/night.webp" width="760" alt="Windows Terminal with the Tokyo Night theme, a planet made of dots and PC details">
-
-[Website](https://therminal-dev.vercel.app) • [Features](#features) • [Screenshots](#screenshots) • [Installation](#installation) • [Usage](#usage) • [Update](#update) • [Uninstall](#uninstall) • [Documentation](#documentation)
+[Website](https://therminal-dev.vercel.app) • [Features](#features) • [Builds](#builds) • [Typing](#typing) • [Installation](#installation) • [Usage](#usage) • [Documentation](#documentation)
 
 </div>
 
-Therminal lets you customize Windows Terminal the way you like. It's a PowerShell CLI that edits `settings.json`, your PowerShell `$PROFILE` and your Fastfetch config, and backs them up before every change. [Full list of changes](docs/CHANGES.md)
+Therminal lets you customize Windows Terminal the way you like, and makes typing in it faster. Design your look in the browser, copy one command and paste it. Your settings are backed up before every change, and `therminal undo` takes it back.
 
 ## Features
 
-| Feature | Description |
+| Looks | Typing |
 |---|---|
-| **31 Builds** | Finished looks with matching colors, font, art, path and prompt. Many follow well-known setups like Pure, Agnoster, Kali's prompt and Starship's presets |
-| **100 Themes** | Dark, light and retro, or change every color yourself |
-| **25 Fonts** | See each one on the site. Therminal asks before it downloads one you don't have |
-| **Studio** | Build your look in the browser with a live preview, then copy one command |
-| **Window** | Transparency, padding, cursor, scrollbar and focus mode |
-| **Effects** | Glow, scanlines, curved glass, grain and more, drawn by your graphics card |
-| **Startup Screen** | 26 layouts for every new tab. Move, rename, add or remove every line, or turn your own photo into text art |
-| **Prompt** | Your own text, symbol and colors, with the folder path, git branch and time where you want them |
-| **Typing** | Suggestions from your history, history search on Ctrl+R and a command menu on `/`. Saved commands can have blanks to fill in |
-| **Saved Looks** | `therminal save 'My look'` keeps what you see, and `therminal 'My look'` brings it back |
-| **Undo** | Every change is backed up first, and you can go back to how it was before Therminal |
+| **Studio** with a live preview | **Suggestions** from your history |
+| **Builds** and color themes | **History search** on `Ctrl+R` |
+| **Startup screen** with art or your photo | **Command menu** on `/` |
+| **Prompt** with path, git and time | **Saved commands** with blanks to fill in |
+| **Effects** like glow and curved glass | **Shortcuts** you pick yourself |
 
-## Screenshots
+## Builds
 
-<div align="center">
+Click one to open it in the studio, or [see them all](https://therminal-dev.vercel.app/themes).
 
-**Studio**: click any part of the terminal to change it, then copy the command.
-<img src="docs/screenshots/studio.webp" width="760" alt="The Therminal studio with color settings and a live terminal preview">
+<p align="center">
+  <a href="https://therminal-dev.vercel.app/studio?build=Kali%20Box"><img src="docs/builds/kali-box.webp" width="32%" alt="The Kali Box build"></a>
+  <a href="https://therminal-dev.vercel.app/studio?build=Gruvbox%20Rainbow"><img src="docs/builds/gruvbox-rainbow.webp" width="32%" alt="The Gruvbox Rainbow build"></a>
+  <a href="https://therminal-dev.vercel.app/studio?build=Mount%20Fuji"><img src="docs/builds/mount-fuji.webp" width="32%" alt="The Mount Fuji build"></a>
+  <a href="https://therminal-dev.vercel.app/studio?build=Dawn%20Rose"><img src="docs/builds/dawn-rose.webp" width="32%" alt="The Dawn Rose build"></a>
+  <a href="https://therminal-dev.vercel.app/studio?build=Amber%20Terminal"><img src="docs/builds/amber-terminal.webp" width="32%" alt="The Amber Terminal build"></a>
+  <a href="https://therminal-dev.vercel.app/studio?build=Shrine%20Garden"><img src="docs/builds/shrine-garden.webp" width="32%" alt="The Shrine Garden build"></a>
+</p>
 
-<br><br>
+## Studio
 
-| Retro | Light |
+<p align="center">
+  <a href="https://therminal-dev.vercel.app/studio"><img src="docs/screenshots/studio.webp" width="820" alt="The Therminal studio, with builds on the left and a live terminal preview"></a>
+</p>
+
+Change the colors, font, window, effects, prompt and startup screen, and see it right away. When you like a look, `therminal save 'My look'` keeps it and `therminal 'My look'` brings it back.
+
+## Typing
+
+| Suggestions | Suggestions as a list |
 |:---:|:---:|
-| <img src="docs/screenshots/crt.webp" width="420" alt="A green terminal with glow, scanlines and curved glass"> | <img src="docs/screenshots/paper.webp" width="420" alt="A light terminal with a mountain made of dots"> |
-| Glow, scanlines and curved glass | Light themes work too |
+| <img src="docs/screenshots/inline.webp" alt="The rest of an older git command shown in faded text"> | <img src="docs/screenshots/list.webp" alt="Two matching commands from history in a list"> |
+| Press the right arrow to take it | Press `F2` to see several at once |
 
-| Command menu | Suggestions |
+| Command menu | History search |
 |:---:|:---:|
-| <img src="docs/screenshots/slash.webp" width="420" alt="The command menu that opens with a slash"> | <img src="docs/screenshots/inline.webp" width="420" alt="A command from history suggested in faded text"> |
-| Press `/` on an empty line | From the commands you typed before |
+| <img src="docs/screenshots/slash.webp" alt="The command menu, with commands on the left and what they do on the right"> | <img src="docs/screenshots/history.webp" alt="Three older commands that contain npm"> |
+| Press `/` on an empty line | Press `Ctrl+R` and type any part |
 
-<br>
+### Your own commands
 
-**Themes**: take a whole build, or only the colors.
-<img src="docs/screenshots/themes.png" width="760" alt="The Therminal themes page">
+Add the commands you use often to the `/` menu. Put a blank where something changes, and the menu asks you for it.
 
-</div>
+```powershell
+therminal add 'yt mp3' 'yt-dlp -x --audio-format mp3 {url}'
+```
+
+- Already typed it? Press `Alt+S` to save that line.
+- Want a choice? `{quality=1080|720}` lets you pick from a list.
+- Don't want one of these? You can turn suggestions, history search and the menu off one by one.
 
 ## Installation
 
-Requires **Windows Terminal** on Windows 11, or Windows 10 version 2004 and newer. Open it once before you install.
-
-Paste this into PowerShell:
+You need **Windows Terminal** on Windows 11, or Windows 10 version 2004 and newer. Open it once before you install, then paste this into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/nullMuath/therminal/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/nullMuath/Therminal/main/install.ps1 | iex
 ```
 
-No administrator rights needed. It saves a restore point first, and your terminal looks the same until you apply something.
+You don't need administrator rights, and your terminal looks the same until you pick something.
 
-For the full look you also need three free add-ons. The installer offers the ones you don't have, and `therminal extras` does the same any time.
+<details>
+<summary><b>Add-ons for the full look</b></summary>
+<br>
+
+The installer offers the ones you don't have, and `therminal extras` does the same any time.
 
 | Add-on | What it's for |
 |---|---|
-| **JetBrainsMono Nerd Font** | The font in the pictures, with icons |
+| **A Nerd Font** | Icons |
 | **Fastfetch** | The startup screen |
 | **PSReadLine 2.2** | Suggestions while you type. PowerShell 7 already has it |
 
-Want to read the code first? Download this repository and run `install.ps1` from it.
+</details>
 
 ## Usage
 
-1. Open the [studio](https://therminal-dev.vercel.app/studio) with `therminal studio`, or start from a theme with `therminal 'Tokyo Night'`.
+1. Open the studio with `therminal studio`, or start from a theme with `therminal 'Tokyo Night'`.
 2. Change what you like and press **Copy command**.
-3. Paste it into PowerShell. The window refreshes with your new look.
+3. Paste it into PowerShell. The window changes right away.
 4. Changed your mind? Run `therminal undo`.
 
-## Update
-
-```powershell
-therminal update
-```
-
-This gets the newest version and keeps your settings, themes and backups.
-
-## Uninstall
-
-1. To get your old look back, run this first. It puts your settings, PowerShell profile and Fastfetch files back to how they were before Therminal, so changes you made to them since are undone too.
-
-   ```powershell
-   therminal restore original
-   ```
-
-2. Then remove Therminal. It asks before it removes anything.
-
-   ```powershell
-   therminal uninstall
-   ```
-
-Skip step 1 to keep your colors and font. Your prompt, startup screen, suggestions and effects are removed either way.
-
-| Removed | Kept |
+| Command | What it does |
 |---|---|
-| The `therminal` command and its PATH entry | Your backups, in `%USERPROFILE%\.therminal\data` |
-| Its lines in your PowerShell profile | Your own lines in that profile |
-| Its effects | The add-ons, since other apps may use them |
+| `therminal list` | lists every theme |
+| `therminal font 'Fira Code'` | changes the font |
+| `therminal suggestions list` | shows suggestions as a list (`inline`, `list` or `off`) |
+| `therminal commands` | opens your `/` menu for editing |
+| `therminal restore original` | goes back to before Therminal |
+| `therminal update` | gets the newest version and keeps your settings |
 
-To erase everything, delete the `.therminal` folder too. That also deletes your backups. To remove the add-ons:
-
-```powershell
-winget uninstall DEVCOM.JetBrainsMonoNerdFont
-winget uninstall Fastfetch-cli.Fastfetch
-```
+[See all commands](docs/COMMANDS.md)
 
 ## Documentation
 
 - [Guide](https://therminal-dev.vercel.app/guide): how to install and use everything
 - [Commands](docs/COMMANDS.md): everything `therminal` can do
 - [What it changes](docs/CHANGES.md): every file it touches, and how to go back
-
----
+- [Uninstall](docs/UNINSTALL.md): how to remove it, and what stays
 
 ## License
 
