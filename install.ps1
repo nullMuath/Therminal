@@ -5,10 +5,10 @@
 # It copies Therminal to %USERPROFILE%\.therminal and adds the therminal command to your PATH.
 # Then it saves a restore point of your current settings. It does not change how your terminal
 # looks. That only happens when you apply something. No administrator rights needed.
-param([switch]$Quiet, [string]$Source)
+param([switch]$Quiet, [string]$Source, [switch]$Update)
 
 & {
-    param($Quiet, $Source, $ScriptRoot)
+    param($Quiet, $Source, $ScriptRoot, $Update)
     $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
     $say = { param($t, $c = 'Gray') Write-Host "  $t" -ForegroundColor $c }
     # no answer possible, for example in a script, counts as a no
@@ -28,7 +28,9 @@ param([switch]$Quiet, [string]$Source)
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $tmp = Join-Path ([IO.Path]::GetTempPath()) ('therminal-' + [Guid]::NewGuid().ToString('N'))
             New-Item -ItemType Directory -Path $tmp | Out-Null
-            $zip = if ($env:THERMINAL_ZIP) { $env:THERMINAL_ZIP } else { 'https://github.com/nullMuath/therminal/archive/refs/heads/main.zip' }
+            # both files are the same. GitHub counts downloads per file, so this keeps installs and updates apart
+            $files = if ($env:THERMINAL_DOWNLOADS) { $env:THERMINAL_DOWNLOADS } else { 'https://github.com/nullMuath/Therminal/releases/latest/download' }
+            $zip = "$files/$(if ($Update) { 'therminal-update.zip' } else { 'therminal.zip' })"
             Invoke-WebRequest -Uri $zip -OutFile "$tmp\t.zip" -UseBasicParsing
             Expand-Archive -LiteralPath "$tmp\t.zip" -DestinationPath "$tmp\x"
             $from = Get-ChildItem -LiteralPath "$tmp\x" -Directory | ForEach-Object { "$($_.FullName)\cli" } | Where-Object { Test-Path -LiteralPath "$_\bin\therminal.ps1" } | Select-Object -First 1
@@ -106,4 +108,4 @@ param([switch]$Quiet, [string]$Source)
     } finally {
         if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force }
     }
-} $Quiet $Source $PSScriptRoot
+} $Quiet $Source $PSScriptRoot $Update
