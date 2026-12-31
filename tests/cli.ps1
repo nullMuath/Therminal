@@ -184,7 +184,7 @@ try {
     }
     # --- every build the website makes ---
     if ($Builds) {
-        $e = [char]27
+        $e = [char]27; $fast = (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
         foreach ($x in ([IO.File]::ReadAllText($Builds) | ConvertFrom-Json)) {
             $r = New-Root $stock ''; $o = Run --apply $x.code; $s = $x.state
             Check "$($x.label): applies" ($code -eq 0) $o; if ($code) { continue }
@@ -196,13 +196,15 @@ try {
             if ($x.shader) { Check "$($x.label): effects match the preview" ([IO.File]::ReadAllText("$r\data\effects.hlsl").Replace("`r", '') -ceq $x.shader.Replace("`r", '')) }
             if (-not (Test-Path "$r\fastfetch\config.jsonc")) { Check "$($x.label): startup screen file" $false $o; continue }
             $ff = [IO.File]::ReadAllText("$r\fastfetch\config.jsonc") | ConvertFrom-Json
-            Check "$($x.label): startup screen" (@($ff.modules).Count -gt 0 -and ($s.fetch.pos -eq 'none' -or $ff.logo.source -eq "$r\fastfetch\ascii.txt".Replace('\', '/')))
+            Check "$($x.label): startup screen" ((@($ff.modules).Count -gt 0 -or -not @($s.fetch.blocks).Count) -and ($s.fetch.pos -eq 'none' -or $ff.logo.source -eq "$r\fastfetch\ascii.txt".Replace('\', '/')))
             if ($s.fetch.pos -ne 'none') { Check "$($x.label): art" ([IO.File]::ReadAllText("$r\fastfetch\ascii.txt") -ceq $s.fetch.art) }
             # run the generated prompt for real
             $block = [regex]::Match([IO.File]::ReadAllText("$r\profile.ps1"), '(?s)# >>> therminal prompt >>>\r?\n(.*?)# <<< therminal prompt').Groups[1].Value
             $ps = [PowerShell]::Create(); [void]$ps.AddScript($block + "`nprompt"); $text = "$($ps.Invoke() | Select-Object -Last 1)"; $err = $ps.Streams.Error.Count; $ps.Dispose()
             $plain = [regex]::Replace($text, "$e\[[\d;]*m", '')
-            Check "$($x.label): prompt" (-not $err -and ($s.prompt.mode -eq 'default' -or $plain.EndsWith("$($s.prompt.symbol) ") -and $plain.Contains($s.prompt.text.Trim()))) $plain
+            Check "$($x.label): prompt" (-not $err -and ($s.prompt.mode -eq 'default' -or (('symbol' -notin $s.prompt.parts -or $plain.Contains($s.prompt.symbol)) -and ('text' -notin $s.prompt.parts -or $plain.Contains($s.prompt.text.Trim()))))) $plain
+            # and draw the startup screen, when Fastfetch is here
+            if ($fast) { $e2 = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; $drawn = & $fast -c "$r\fastfetch\config.jsonc" --pipe false 2>&1 | Out-String; $ErrorActionPreference = $e2; Check "$($x.label): Fastfetch draws it" ($LASTEXITCODE -eq 0 -and $drawn -notmatch '(?i)json config error|unknown|invalid|^Error') $drawn }
         }
     }
 
@@ -261,8 +263,8 @@ try {
         $o = try { Show-Extras 'Core' $yes 'nope' } catch { "$_" }; Check 'extras: unknown name' ($o -match 'font, fastfetch or psreadline') $o
     } finally { foreach ($f in 'Get-FontNames', 'Get-Module', 'Install-PackageProvider', 'Install-Module', 'winget', 'Get-Command') { Remove-Item "function:$f" -ErrorAction SilentlyContinue } }
     $icons = & $b64 "{`"modules`":[{`"type`":`"os`",`"key`":`"$([char]0xe70f)`"}]}"
-    $r = New-Root $stock ''; $o = Run --apply "-FastfetchB64 '$icons'"; Check 'says so when icons need a Nerd Font' ($code -eq 0 -and $o -match 'therminal extras\s+font') $o
-    $r = New-Root ($stock -replace '"profiles": \{', '"profiles": { "defaults": { "font": { "face": "JetBrainsMono Nerd Font Mono" } },') ''; $o = Run --apply "-FastfetchB64 '$icons'"; Check 'and stays quiet when you have one' ($code -eq 0 -and $o -notmatch 'extras') $o
+    $r = New-Root $stock ''; $o = Run --apply "-FastfetchB64 '$icons'"; Check 'says so when icons need a Nerd Font' ($code -eq 0 -and $o -match "therminal\s+font\s+'JetBrains\s+Mono'") $o
+    $r = New-Root ($stock -replace '"profiles": \{', '"profiles": { "defaults": { "font": { "face": "JetBrainsMono Nerd Font Mono" } },') ''; $o = Run --apply "-FastfetchB64 '$icons'"; Check 'and stays quiet when you have one' ($code -eq 0 -and $o -notmatch 'icons') $o
 
     # --- updates ---
     $mine = [IO.File]::ReadAllText("$repo\cli\version.txt").Trim(); Check 'the version is a plain number' ($mine -match '^\d+\.\d+\.\d+$') $mine

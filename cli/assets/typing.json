@@ -43,13 +43,13 @@
     {
       "name": "yt mp3",
       "note": "Download a video as MP3",
-      "insert": "yt-dlp -x --audio-format mp3 ",
+      "insert": "yt-dlp -x --audio-format mp3 {url}",
       "needs": "yt-dlp"
     },
     {
-      "name": "yt 1080",
-      "note": "Download a video in 1080p",
-      "insert": "yt-dlp -f \"bv*[height<=1080]+ba/b\" --merge-output-format mp4 ",
+      "name": "yt video",
+      "note": "Download a video, you pick the quality",
+      "insert": "yt-dlp -f \"bv*[height<={quality=1080|720|480}]+ba/b\" --merge-output-format mp4 {url}",
       "needs": "yt-dlp"
     },
     {

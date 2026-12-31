@@ -53,40 +53,104 @@ function Get-EffectsText($o, [string]$Color) {
     return $script:tmpText
 }
 
-function Get-PromptBody($o, $Scheme) {
-    $color = { param($k, $fallback) $c = if ($o.Contains($k)) { $o[$k] } elseif ($Scheme.$fallback) { $Scheme.$fallback } else { '#5CE6E6' }; (Get-Rgb $c) -join ';' }
-    $bold = if ($o.Contains('PromptNoBold')) { '' } else { '1;' }
-    $mode = if ($o.Contains('PromptMode')) { $o.PromptMode } else { 'custom-folder' }
-    $label = if ($o.Contains('PromptText')) { $o.PromptText.Trim() } else { '' }
-    $symbol = if ($o.Contains('PromptSymbol')) { $o.PromptSymbol } else { '>' }
-    # symbols are written as codes, so the profile stays readable in every encoding
-    return @"
+# The prompt that goes into your profile. __NAMES__ are filled in with checked values.
+$script:PromptBody = @'
 function global:prompt {
-    `$e = [char]27; `$off = "`$e[0m"
-    `$text = "`$e[${bold}38;2;$(& $color 'PromptColor' 'brightCyan')m"; `$pathColor = "`$e[38;2;$(& $color 'PathColor' 'brightBlue')m"; `$symbolColor = "`$e[${bold}38;2;$(& $color 'SymbolColor' 'brightPurple')m"
-    `$label = $(Get-Quoted $label); `$symbol = $(Get-Quoted $symbol); `$mode = '$mode'
-    `$full = `$ExecutionContext.SessionState.Path.CurrentLocation.ProviderPath
-    `$leaf = if (`$full -ieq `$env:USERPROFILE) { '~' } else { Split-Path -Leaf `$full }
-    if (-not `$leaf) { `$leaf = `$full }
-    `$start = if (`$label) { "`$text`$label " } else { '' }
-    `$end = "`$symbolColor`$symbol`$off "
+    $ok = $?; $e = [char]27; $off = "$e[0m"
+    $text = "$e[__BOLD__38;2;__TEXT_COLOR__m"; $pathColor = "$e[38;2;__PATH_COLOR__m"; $symbolColor = "$e[__BOLD__38;2;__SYMBOL_COLOR__m"
+    $gitColor = "$e[38;2;__GIT_COLOR__m"; $timeColor = "$e[38;2;__TIME_COLOR__m"; $errorColor = "$e[__BOLD__38;2;__ERROR_COLOR__m"
+    $label = __LABEL__; $symbol = __SYMBOL__; $mode = '__MODE__'; $shape = '__SHAPE__'; $gap = __GAP__
+    $full = $ExecutionContext.SessionState.Path.CurrentLocation.ProviderPath
+    $short = if ($env:USERPROFILE -and ($full -ieq $env:USERPROFILE -or $full -like "$env:USERPROFILE\*")) { '~' + $full.Substring($env:USERPROFILE.Length) } else { $full }
+    $path = switch ('__STYLE__') {
+        'folder' { $leaf = if ($short -eq '~') { '~' } else { Split-Path -Leaf $full }; if ($leaf) { $leaf } else { $full } }
+        'home' { $short }
+        'short' { $x = @($short.Split('\') | Where-Object { $_ }); if ($x.Count -gt 3) { "$($x[0])\$([char]0x2026)\$($x[-1])" } else { $short } }
+        default { $full }
+    }
+    if ($mode -eq 'default') { return "${text}PS $pathColor$path$symbolColor>$off " }
+
+    # one piece of the prompt in the chosen shape: its color, its text, and the color of the piece after it
+    $draw = {
+        param($c, $t, $next)
+        $back = $c.Replace('38;2', '48;2'); $n = [regex]::Match($c, '38;2;(\d+);(\d+);(\d+)').Groups
+        $ink = if ([int]$n[1].Value * 0.299 + [int]$n[2].Value * 0.587 + [int]$n[3].Value * 0.114 -gt 140) { '16;17;20' } else { '255;255;255' }; $ink = "$e[38;2;${ink}m"
+        switch ($shape) {
+            'square' { "${c}[$t]$off" } 'round' { "$c($t)$off" } 'angle' { "$c<$t>$off" } 'blocks' { "$back$ink $t $off" }
+            'pills' { "$c$([char]0xE0B6)$back$ink$t$off$c$([char]0xE0B4)$off" }
+            'powerline' { "$back$ink $t $off$(if ($next) { $next.Replace('38;2', '48;2') })$c$([char]0xE0B0)$off" }
+            default { "$c$t$off" }
+        }
+    }
+    $wide = switch ($shape) { 'plain' { 0 } 'powerline' { 3 } default { 2 } }
+
+    $list = @(foreach ($part in '__PARTS__'.Split(',')) {
+        switch ($part) {
+            'text' { if ($label) { , @($text, $label) } }
+            'path' { if ($mode -in 'custom-folder', 'custom-path') { , @($pathColor, (__BEFORE__ + $path + __AFTER__)) } }
+            'git' {
+                # read from the .git folder, so it costs nothing. In a worktree .git is a file that says where to look
+                $dir = $full; $head = $null
+                while ($dir -and -not $head) {
+                    $g = [IO.Path]::Combine($dir, '.git')
+                    try { if ([IO.File]::Exists($g)) { $g = [IO.Path]::Combine($dir, ([IO.File]::ReadAllText($g) -replace '^gitdir:\s*').Trim()) }; if ([IO.File]::Exists("$g\HEAD")) { $head = [IO.File]::ReadAllText("$g\HEAD").Trim() } } catch { }
+                    $dir = [IO.Path]::GetDirectoryName($dir)
+                }
+                if ($head) { $branch = if ($head -like 'ref: refs/heads/*') { $head.Substring(16) } else { $head.Substring(0, [Math]::Min(7, $head.Length)) }; , @($gitColor, (__MARK__ + ($branch -replace '[\x00-\x1f\x7f-\x9f]'))) }
+            }
+            'time' { , @($timeColor, (Get-Date).ToString(__CLOCK__, [Globalization.CultureInfo]::InvariantCulture)) }
+            'took' {
+                $last = Get-History -Count 1
+                if ($last) { $s = ($last.EndExecutionTime - $last.StartExecutionTime).TotalSeconds; if ($s -ge 1) { , @($timeColor, $(if ($s -ge 3600) { '{0}h {1}m' -f [Math]::Floor($s / 3600), [Math]::Floor($s % 3600 / 60) } elseif ($s -ge 60) { '{0}m {1}s' -f [Math]::Floor($s / 60), [Math]::Floor($s % 60) } else { '{0}s' -f [Math]::Floor($s) })) } }
+            }
+            'symbol' { , @($(if ($ok -or -not __SHOW_ERROR__) { $symbolColor } else { $errorColor }), $symbol, $true) }
+        }
+    })
+    $line = ''
+    for ($i = 0; $i -lt $list.Count; $i++) {
+        $x = $list[$i]; $next = if ($i + 1 -lt $list.Count) { $list[$i + 1] }
+        if ($x[2]) { $line += "$($x[0])$($x[1])$off" } else { $line += & $draw $x[0] $x[1] $(if ($next -and -not $next[2]) { $next[0] }) }
+        # arrows touch each other, and so do a full path and the symbol after it
+        $tight = if ($shape -eq 'powerline') { $next -and -not $next[2] } else { $next -and $next[2] -and $shape -eq 'plain' -and $mode -eq 'custom-path' -and $x[0] -eq $pathColor }
+        if ($next -and -not $tight) { $line += $gap }
+    }
+    $line += ' '
+    # a menu that moved the screen asks for the same line again, without what is above it
+    if ($global:TherminalRedraw) { return $line }
+    $lead = "`n" * __LINES_BEFORE__
     # one empty line between the startup screen and the first prompt
-    if (`$mode -notlike 'two-line*' -and -not `$global:TherminalStarted) { `$global:TherminalStarted = `$true; `$start = "`n`$start"; `$text = "`n`$text" }
-    if (`$mode -eq 'default') { return "`${text}PS `$pathColor`$full`$symbolColor>`$off " }
-    if (`$mode -eq 'custom-only') { return "`$start`$end" }
-    if (`$mode -eq 'custom-folder') { return "`$start`$pathColor`$leaf `$end" }
-    if (`$mode -eq 'custom-path') { return "`$start`$pathColor`$full`$end" }
+    if ($mode -notlike 'two-line*') { if (-not $global:TherminalStarted) { $global:TherminalStarted = $true; $lead = "`n" * [Math]::Max(1, __LINES_BEFORE__) }; return "$lead$line" }
 
     # The path goes on its own line, and only when the folder changed or the last one scrolled away.
-    `$y = 0; `$top = 0; `$height = 30; `$width = 100
-    try { `$ui = `$Host.UI.RawUI; `$y = `$ui.CursorPosition.Y; `$top = `$ui.WindowPosition.Y; `$height = `$ui.WindowSize.Height; if (`$ui.WindowSize.Width -ge 20) { `$width = `$ui.WindowSize.Width } } catch { }
-    `$row = `$global:TherminalPathRow
-    if (`$global:TherminalPath -ieq `$full -and `$null -ne `$row -and `$row -ge `$top -and `$y -ge `$row -and (`$y - `$row) -lt [Math]::Max(6, `$height - 2)) { return "`$start`$end" }
-    `$global:TherminalPath = `$full; `$global:TherminalPathRow = `$y + 1
-    `$space = if (`$mode -eq 'two-line-center') { [Math]::Floor((`$width - `$full.Length) / 2) } elseif (`$mode -eq 'two-line-right') { `$width - `$full.Length - 2 } else { 0 }
-    return "`n" + (' ' * [Math]::Max(0, `$space)) + "`$pathColor`$full`$off`n`n`$start`$end"
+    $y = 0; $top = 0; $height = 30; $width = 100
+    try { $ui = $Host.UI.RawUI; $y = $ui.CursorPosition.Y; $top = $ui.WindowPosition.Y; $height = $ui.WindowSize.Height; if ($ui.WindowSize.Width -ge 20) { $width = $ui.WindowSize.Width } } catch { }
+    $row = $global:TherminalPathRow
+    if (__ONLY_CHANGED__ -and $global:TherminalPath -ieq $full -and $null -ne $row -and $row -ge $top -and $y -ge $row -and ($y - $row) -lt [Math]::Max(6, $height - 2)) { return "$lead$line" }
+    $global:TherminalPath = $full; $global:TherminalPathRow = $y + __LINES_ABOVE__
+    $before = __BEFORE__; $after = __AFTER__; $fill = __FILL__; $long = $path.Length + $wide + $before.Length + $after.Length
+    $space = [Math]::Max(0, $(if ($mode -eq 'two-line-center') { [Math]::Floor(($width - $long) / 2) } elseif ($mode -eq 'two-line-right') { $width - $long - 2 } else { 0 }))
+    $left = ' ' * $space; $right = ''
+    if ($fill) {
+        if ($space -gt 1) { $left = $pathColor + $fill * ($space - 1) + ' ' }
+        $rest = $width - $space - $long - 2; if ($mode -ne 'two-line-right' -and $rest -gt 0) { $right = "$pathColor " + $fill * $rest }
+    }
+    return ("`n" * __LINES_ABOVE__) + $left + "$pathColor$before" + (& $draw $pathColor $path) + "$pathColor$after$right$off`n" + ("`n" * __LINES_BELOW__) + $line
 }
-"@
+'@
+function Get-PromptBody($o, $Scheme) {
+    $value = { param($k, $fallback) if ($o.Contains($k)) { $o[$k] } else { $fallback } }
+    $color = { param($k, $fallback) (Get-Rgb $(if ($o.Contains($k)) { $o[$k] } elseif ($Scheme.$fallback) { $Scheme.$fallback } else { '#5CE6E6' })) -join ';' }
+    $mode = & $value 'PromptMode' 'custom-folder'
+    $fill = [ordered]@{
+        BOLD = $(if ($o.Contains('PromptNoBold')) { '' } else { '1;' }); MODE = $mode; SHAPE = & $value 'PromptShape' 'plain'; STYLE = & $value 'PathStyle' $(if ($mode -eq 'custom-folder') { 'folder' } else { 'full' })
+        TEXT_COLOR = & $color 'PromptColor' 'brightCyan'; PATH_COLOR = & $color 'PathColor' 'brightBlue'; SYMBOL_COLOR = & $color 'SymbolColor' 'brightPurple'
+        GIT_COLOR = & $color 'GitColor' 'brightGreen'; TIME_COLOR = & $color 'TimeColor' 'brightYellow'; ERROR_COLOR = & $color 'ErrorColor' 'brightRed'; SHOW_ERROR = $(if ($o.Contains('ErrorColor')) { '$true' } else { '$false' })
+        PARTS = & $value 'PromptParts' 'text,path,symbol'; LINES_BEFORE = & $value 'LinesBefore' 0; LINES_ABOVE = & $value 'LinesAbove' 1; LINES_BELOW = & $value 'LinesBelow' 1
+        ONLY_CHANGED = $(if ((& $value 'PathWhen' 'change') -eq 'always') { '$false' } else { '$true' }); CLOCK = Get-Quoted $(switch (& $value 'TimeStyle' '24') { '24s' { 'HH:mm:ss' } '12' { 'h:mm tt' } 'date' { 'ddd d MMM HH:mm' } default { 'HH:mm' } })
+    }
+    # text from the command goes in last and in one go, so it can never be mistaken for a name to fill in
+    $texts = @{ LABEL = Get-Quoted (& $value 'PromptText' '').Trim(); SYMBOL = Get-Quoted (& $value 'PromptSymbol' '>'); GAP = Get-Quoted (& $value 'PromptGap' ' '); BEFORE = Get-Quoted (& $value 'PathBefore' ''); AFTER = Get-Quoted (& $value 'PathAfter' ''); FILL = Get-Quoted (& $value 'PathFill' ''); MARK = Get-Quoted (& $value 'GitMark' '') }
+    return [regex]::Replace($script:PromptBody, '__([A-Z_]+?)__', { param($m) $k = $m.Groups[1].Value; if ($texts.ContainsKey($k)) { $texts[$k] } else { [string]$fill[$k] } })
 }
 
 # A new theme keeps the prompt colors you picked, except the ones nobody could read on the new background.
@@ -94,7 +158,7 @@ function Repair-Prompt([string]$Prof, $Scheme) {
     $m = [regex]::Match($Prof, "(?s)$([regex]::Escape($script:Blocks.prompt[0])).*?$([regex]::Escape($script:Blocks.prompt[1]))")
     if (-not $m.Success -or -not $Scheme.background) { return $Prof }
     $new = $m.Value
-    foreach ($x in @('text', 'brightCyan'), @('pathColor', 'brightBlue'), @('symbolColor', 'brightPurple')) {
+    foreach ($x in @('text', 'brightCyan'), @('pathColor', 'brightBlue'), @('symbolColor', 'brightPurple'), @('gitColor', 'brightGreen'), @('timeColor', 'brightYellow'), @('errorColor', 'brightRed')) {
         $c = [regex]::Match($new, "\`$$($x[0]) = `"\`$e\[(?:1;)?38;2;((\d+);(\d+);(\d+))m`"")
         if (-not $c.Success -or -not $Scheme.($x[1])) { continue }
         $hex = '#' + ((2..4 | ForEach-Object { ([int]$c.Groups[$_].Value).ToString('X2') }) -join '')
@@ -111,6 +175,12 @@ function Repair-Fastfetch($Paths, $Scheme, [bool]$Light, $Anchors) {
     $faint = { param($h, $least) $h -match '^#[0-9a-fA-F]{6}$' -and (Get-Contrast $h $Scheme.background) -lt $least }
     if ($c.logo.color -and @($c.logo.color.PSObject.Properties | Where-Object { & $faint $_.Value 1.6 }).Count) { $c.logo.color = $fresh.logo.color; $changed = $true }
     foreach ($k in 'keys', 'title') { if ($c.display.color -and (& $faint $c.display.color.$k 2.5)) { $c.display.color.$k = $fresh.display.color.$k; $changed = $true } }
+    foreach ($k in 'output', 'separator') { if ($c.display.color.$k -and (& $faint $c.display.color.$k 2.5)) { Remove-Prop $c.display.color $k; $changed = $true } }
+    foreach ($m in @($c.modules)) {
+        if ($m -is [string]) { continue }
+        foreach ($k in 'keyColor', 'outputColor') { if ($m.$k -and (& $faint $m.$k 2.5)) { Remove-Prop $m $k; $changed = $true } }
+        if ($m.type -eq 'custom' -and $m.format -match '^\{#(#[0-9a-fA-F]{6})\}' -and (& $faint $Matches[1] 2.5)) { $m.format = '{#}' + $m.format.Substring($Matches[0].Length); $changed = $true }
+    }
     if ($changed) { return ConvertTo-Json $c -Depth 12 }
 }
 
@@ -186,19 +256,62 @@ function Test-Font([string]$Name) {
     return $false
 }
 
-function Add-Shortcuts($Json) {
-    $want = [ordered]@{ 'ctrl+w' = 'closeTab'; 'ctrl+n' = 'newTab'; 'ctrl+tab' = 'nextTab'; 'ctrl+shift+tab' = 'prevTab'; 'alt+shift+f' = 'toggleFocusMode' }
-    $sort = { param($k) (([string]$k).ToLower().Split('+') | Sort-Object) -join '+' }
+function Get-SortedKey($Key) { return (([string]$Key).ToLower().Split('+') | Sort-Object) -join '+' }
+# Two commands are the same when they do the same thing, whether written as a word or as an object
+function Get-CommandText($Command) {
+    if ($Command -is [string]) { return $Command.ToLower() }
+    if ($Command -is [Collections.IDictionary]) { $Command = [pscustomobject]$Command }
+    if (-not $Command) { return '' }
+    return (@($Command.PSObject.Properties | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ';').ToLower()
+}
+# $Want: action name -> key. $Was: the ones an earlier build added, which are taken out first.
+function Add-Shortcuts($Json, $Want, $Was) {
+    # newer versions of Windows Terminal keep keys in a list of their own and point at the action by id
+    $byId = @{}; foreach ($x in @($Json.actions)) { if ($x.id) { $byId[$x.id] = $x.command } }
+    $text = { param($x) if ($x.command) { Get-CommandText $x.command } elseif ($x.id -and $byId.ContainsKey($x.id)) { Get-CommandText $byId[$x.id] } elseif ($x.id -like 'Terminal.*') { $x.id.Substring(9).ToLower() } else { '' } }
+    foreach ($do in @($Was.Keys)) {
+        if ($Want[$do] -and (Get-SortedKey $Want[$do]) -eq (Get-SortedKey $Was[$do])) { continue }
+        $same = Get-CommandText $script:WindowActions[$do]; $key = Get-SortedKey $Was[$do]
+        foreach ($list in 'actions', 'keybindings') {
+            if (-not $Json.$list) { continue }
+            Set-Prop $Json $list @(@($Json.$list) | Where-Object { $_ -and -not ($_.keys -and @($_.keys).Count -eq 1 -and (Get-SortedKey @($_.keys)[0]) -eq $key -and (& $text $_) -eq $same) })
+        }
+    }
     $used = @{}
-    foreach ($list in $Json.actions, $Json.keybindings) { foreach ($x in @($list)) { if ($x) { foreach ($k in @($x.keys)) { if ($k) { $used[(& $sort $k)] = $x } } } } }
-    $acts = @(@($Json.actions) | Where-Object { $_ }); $kept = @()
-    foreach ($k in $want.Keys) {
-        $has = $used[(& $sort $k)]
-        if ($has) { $cmd = if ($has.command -is [string]) { $has.command } elseif ($has.command) { $has.command.action } else { $has.id }; if ($cmd -ne $want[$k] -and $cmd -notlike "Terminal.*") { $kept += $k }; continue }
-        $acts += [pscustomobject]@{ command = $want[$k]; keys = $k }
+    foreach ($list in $Json.actions, $Json.keybindings) { foreach ($x in @($list)) { if ($x) { foreach ($k in @($x.keys)) { if ($k) { $used[(Get-SortedKey $k)] = $x } } } } }
+    $acts = @(@($Json.actions) | Where-Object { $_ }); $kept = @(); $added = [ordered]@{}
+    foreach ($do in $Want.Keys) {
+        $k = $Want[$do]; $has = $used[(Get-SortedKey $k)]
+        if ($has) { if ((& $text $has) -ne (Get-CommandText $script:WindowActions[$do])) { $kept += $k } elseif ($Was[$do]) { $added[$do] = $k }; continue }
+        $command = $script:WindowActions[$do]; if ($command -isnot [string]) { $command = [pscustomobject]$command }
+        $acts += [pscustomobject]@{ command = $command; keys = $k }; $added[$do] = $k
     }
     Set-Prop $Json 'actions' $acts
-    return $kept
+    return @{ kept = $kept; added = $added }
+}
+
+# "look.rows" in an object: read, write, or with $null take it out
+function Get-Deep($Object, [string]$Path) { foreach ($k in $Path.Split('.')) { if ($null -eq $Object) { return $null }; $Object = $Object.$k }; return $Object }
+function Set-Deep($Object, [string]$Path, $Value) {
+    $k = $Path.Split('.')
+    if ($k.Count -eq 2) { if (-not $Object.($k[0])) { if ($null -eq $Value) { return }; Set-Prop $Object $k[0] ([pscustomobject]@{}) }; $Object = $Object.($k[0]) }
+    if ($null -eq $Value) { Remove-Prop $Object $k[-1] } else { Set-Prop $Object $k[-1] $Value }
+}
+# Puts the typing options of a build into typing.json. A whole build from the studio leaves out what is
+# at its default, so there everything it does not name goes back to the default.
+function Set-TypingOptions($Config, $o, [bool]$Whole) {
+    foreach ($k in $script:TypingMap.Keys) {
+        $path, $kind = $script:TypingMap[$k]
+        if ($o.Contains($k)) { $v = $o[$k]; if ($kind -eq 'one on off') { $v = $v -eq 'on' }; Set-Deep $Config $path $v }
+        elseif ($Whole) { if ($path -in 'menu', 'includePrograms') { Set-Prop $Config $path $true } else { Set-Deep $Config $path $null } }
+    }
+    if (-not $o.Contains('CommandsB64') -and -not $Whole) { return }
+    # the studio's list takes the place of its last list and of the ones Therminal came with. Yours stay
+    $stock = @((Read-Text "$($script:App)\assets\typing.json" | ConvertFrom-Json).commands)
+    $new = if ($o.Contains('CommandsB64')) { Read-Commands $o.CommandsB64 } else { $stock }
+    $names = @($new | ForEach-Object { $_.name }); $old = @($stock | ForEach-Object { "$($_.name)|$($_.insert)" })
+    $mine = @(@($Config.commands) | Where-Object { $_ -and $_.from -ne 'studio' -and "$($_.name)|$($_.insert)" -notin $old -and $_.name -notin $names })
+    Set-Prop $Config 'commands' (@($new) + $mine)
 }
 
 function Set-TypingConfig($Config, $Scheme) {
@@ -265,10 +378,19 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
         if (-not $d.font) { Set-Prop $d 'font' ([pscustomobject]@{}) }
         if ($o.Contains('FontSize')) { Set-Prop $d.font 'size' $o.FontSize }
         if ($o.Contains('FontWeight')) { Set-Prop $d.font 'weight' $o.FontWeight }
-        if ($o.FontFace) { if (Test-Font $o.FontFace) { Set-Prop $d.font 'face' $o.FontFace } else { $notes.Add("The font '$($o.FontFace)' is not installed, so your font stays the same. To get the one from the studio: therminal extras font") } }
+        if ($o.FontFace) { if ($script:FontReady -eq $o.FontFace -or (Test-Font $o.FontFace)) { Set-Prop $d.font 'face' $o.FontFace } else { $notes.Add("The font '$($o.FontFace)' is not installed, so your font stays the same. To see the ones Therminal can get: therminal font") } }
     }
     $kept = @()
-    if ($o.Contains('Shortcuts')) { $kept = @(Add-Shortcuts $json); $done.Add('Window shortcuts') } elseif ($o.Contains('FocusModeOn')) {
+    $whole = -not @('Theme', 'Suggestions', 'CursorShape', 'Padding', 'WindowTheme' | Where-Object { -not $o.Contains($_) }).Count
+    $typing = $null; $typingFile = "$($Paths.data)\typing.json"
+    if ((& $has 'Shortcuts', 'WindowKeys') -or ($whole -and (Test-Path -LiteralPath $typingFile))) {
+        $typing = Read-Typing $Paths; $was = [ordered]@{}; $want = if ($o.Contains('WindowKeys')) { $o.WindowKeys } elseif ($o.Contains('Shortcuts')) { $script:DefaultKeys } else { @{} }
+        foreach ($p in @($typing.windowKeys.PSObject.Properties)) { if ($p -and $script:WindowActions.Contains($p.Name)) { $was[$p.Name] = [string]$p.Value } }
+        # keys from before Therminal remembered which ones it added
+        if ($o.Contains('WindowKeys') -and -not $typing.windowKeys) { $was = $script:DefaultKeys }
+        if ($want.Count -or $was.Count) { $r = Add-Shortcuts $json $want $was; $kept = @($r.kept); Set-Prop $typing 'windowKeys' ([pscustomobject]$r.added); if ($want.Count) { $done.Add('Window shortcuts') } }
+    }
+    if ($o.Contains('FocusModeOn')) {
         # never hide the title bar without a way to get it back
         $keys = @(@($json.actions) + @($json.keybindings) | Where-Object { $_ -and ($_.command -eq 'toggleFocusMode' -or $_.id -eq 'Terminal.ToggleFocusMode') -and $_.keys })
         if (-not $keys.Count) { Set-Prop $json 'actions' (@(@($json.actions) | Where-Object { $_ }) + @([pscustomobject]@{ command = 'toggleFocusMode'; keys = 'alt+shift+f' })) }
@@ -301,9 +423,8 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
     }
 
     # icons are special characters that only Nerd Fonts have
-    if ($ffText -match '[\ue000-\uf8ff]' -and "$($d.font.face)" -notmatch ' (Nerd Font|NF|NFM|NFP)( |$)') {
-        $notes.Add("Your startup screen uses icons, and your terminal's font does not have them. To get one that does: therminal extras font")
-        $notes.Add("If you already have it: therminal --apply -FontFace 'JetBrainsMono Nerd Font Mono'")
+    if ((Test-Icons $ffText) -and -not (Test-IconFont "$($d.font.face)")) {
+        $notes.Add("Your startup screen uses icons, and your terminal's font does not have them. To fix that: therminal font 'JetBrains Mono'")
     }
 
     # ---- PowerShell profile ----
@@ -313,14 +434,18 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
         $rest = Remove-Block $prof 'startup'
         if ($rest -match '(?im)^[^#\r\n]*\bfastfetch\b') { $prof = $rest + "`r`n"; $notes.Add('Your profile already starts fastfetch, so that was left as it is.') } else { $prof = Set-Block $prof 'startup' (Get-StartupBody $Paths) }
     }
-    $typing = $null; $typingFile = "$($Paths.data)\typing.json"
-    if ($o.Contains('Suggestions')) {
-        $typing = Read-Typing $Paths
-        if ($o.Suggestions -eq 'off') { $prof = Set-Block $prof 'typing' $null; Set-Prop $typing 'suggestions' 'off'; $done.Add('Suggestions: off') }
-        else { Set-Prop $typing 'suggestions' $o.Suggestions; $prof = Set-Block $prof 'typing' (Get-TypingBody); $done.Add("Suggestions: $($o.Suggestions)") }
-    } elseif ($newScheme -and (Test-Path -LiteralPath $typingFile)) { $typing = Read-Typing $Paths }
+    $flags = @(@($script:TypingMap.Keys) + 'CommandsB64' | Where-Object { $o.Contains($_) }); $hadTyping = $prof.Contains($script:Blocks.typing[0])
+    if ($flags.Count -or $o.Contains('Suggestions')) {
+        if (-not $typing) { $typing = Read-Typing $Paths }
+        Set-TypingOptions $typing $o $whole
+        if ($o.Contains('Suggestions')) { Set-Prop $typing 'suggestions' $o.Suggestions; $done.Add("Suggestions: $($o.Suggestions)") }
+        if ($o.Contains('CommandsB64')) { $done.Add("Commands in the $(if ($typing.keys.menu) { $typing.keys.menu } else { '/' }) menu: $(@($typing.commands).Count)") } elseif ($flags.Count) { $done.Add('Typing') }
+        # suggestions, the menu and the history search are separate. The block goes when all three are off
+        $menus = $typing.menu -ne $false -or $typing.history -ne $false
+        if ($typing.suggestions -ne 'off' -or ($menus -and ($flags.Count -or $hadTyping))) { $prof = Set-Block $prof 'typing' (Get-TypingBody) } else { $prof = Set-Block $prof 'typing' $null }
+    } elseif (-not $typing -and $newScheme -and (Test-Path -LiteralPath $typingFile)) { $typing = Read-Typing $Paths }
     if ($typing) { Set-TypingConfig $typing $scheme }
-    if (& $has 'PromptMode', 'PromptText', 'PromptSymbol', 'PromptColor', 'PathColor', 'SymbolColor', 'PromptBold', 'PromptNoBold') { $prof = Set-Block $prof 'prompt' (Get-PromptBody $o $scheme); $done.Add('Prompt') } elseif ($newScheme) { $prof = Repair-Prompt $prof $scheme }
+    if (& $has 'PromptMode', 'PromptText', 'PromptSymbol', 'PromptColor', 'PathColor', 'SymbolColor', 'PromptBold', 'PromptNoBold', 'PromptParts', 'PromptShape', 'PromptGap', 'PathStyle', 'PathWhen', 'PathBefore', 'PathAfter', 'PathFill', 'LinesAbove', 'LinesBelow', 'LinesBefore', 'GitMark', 'TimeStyle', 'GitColor', 'TimeColor', 'ErrorColor') { $prof = Set-Block $prof 'prompt' (Get-PromptBody $o $scheme); $done.Add('Prompt') } elseif ($newScheme) { $prof = Repair-Prompt $prof $scheme }
     # the startup block wraps the prompt, so it has to come after it
     $wrap = [regex]::Match($prof, "(?s)$([regex]::Escape($script:Blocks.startup[0]))\r?\n(.*?)\r?\n$([regex]::Escape($script:Blocks.startup[1]))")
     if ($wrap.Success -and $prof.IndexOf($script:Blocks.prompt[0]) -gt $wrap.Index) { $prof = Set-Block $prof 'startup' $wrap.Groups[1].Value }
@@ -331,7 +456,7 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
     $backup = Save-BeforeChange $Paths $Reason
     try {
         if ($fxText) { Write-Text $fxFile $fxText }
-        if ($typing) { Write-Text $typingFile (ConvertTo-Json $typing -Depth 6) }
+        if ($typing) { Write-Text $typingFile (ConvertTo-Json $typing -Depth 8) }
         if ($artText) { Write-Text $Paths.ascii $artText }
         if ($ffText) { Write-Text $Paths.fastfetch $ffText }
         if ($profChanged) { Save-Profile $Paths $prof }
