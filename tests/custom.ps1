@@ -122,6 +122,16 @@ try {
     Check 'a yes installs only that font' ($o -contains $true -and $got -eq 'HackNerdFontMono-Bold.ttf HackNerdFontMono-Evil.ttf HackNerdFontMono-Regular.ttf' -and -not (Get-ChildItem $work -Recurse -Filter '*Evil*' | Where-Object { $_.DirectoryName -ne "$r\fonts" })) "$got $o"
     $asked = ''; $o = Confirm-Font 'Comic Sans MS' $yes 6>&1; Check 'fonts it does not know are never downloaded' ($o -contains $false -and -not $asked)
     $env:THERMINAL_FONTS = 'file:///' + "$work/nowhere".Replace('\', '/'); $o = Confirm-Font $hack.face $yes 6>&1; Check 'no internet leaves your font alone' ($o -contains $false -and "$o" -match 'could not be downloaded') "$o"
+    # a font that came after Windows Terminal was opened needs a restart, and the steps for it come last
+    function Get-TerminalStart { (Get-Date).AddHours(-1) }
+    $r = New-Root; $script:FontReady = $null; $env:THERMINAL_FONTS = 'file:///' + $src.Replace('\', '/'); $o = Confirm-Font $hack.face $yes 6>&1; Check 'a new font is noticed' (Test-NewFont $hack.face) "$o"
+    Check 'other fonts are not' (-not (Test-NewFont 'Fira Code Nerd Font Mono') -and -not (Test-NewFont '') -and -not (Test-NewFont '*'))
+    function Test-Font { $true }; function Update-Window { }
+    $o = Invoke-Apply (Get-TherminalPaths) ([ordered]@{ FontFace = $hack.face }) 'x' 6>&1 | Out-String; Check 'it says how to see the new font' ($o -match 'close every Windows Terminal window') $o
+    Get-ChildItem "$r\fonts" | ForEach-Object { $_.CreationTime = (Get-Date).AddDays(-1) }
+    $o = Invoke-Apply (Get-TherminalPaths) ([ordered]@{ FontFace = $hack.face }) 'x' 6>&1 | Out-String; Check 'and stays quiet when the font was there before' ($o -notmatch 'close every') $o
+    function Get-TerminalStart { }; Check 'nothing to restart when it is not open' (-not (Test-NewFont $hack.face))
+    foreach ($f in 'Get-TerminalStart', 'Update-Window') { Remove-Item "function:$f" }
     foreach ($f in 'Test-Font', 'Get-StudioFonts') { Remove-Item "function:$f" }
     $r = New-Root; $o = Run font; Check 'the list of fonts' ($code -eq 0 -and $o -match 'Fira Code' -and $o -match 'Consolas') $o
     $o = Run font consolas; Check 'use a font by name' ($code -eq 0 -and (Read-Json "$r\settings.json").profiles.defaults.font.face -eq 'Consolas') $o

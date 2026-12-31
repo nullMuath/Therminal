@@ -72,6 +72,6 @@ function Confirm-Font([string]$Face, $Ask) {
     if (-not $font -or -not $font.zip -or $font.face -ne $Face) { return $false }
     if (-not (& $Ask "This look uses the font $($font.name), which is not on this PC. Download it from Nerd Fonts ($($font.mb) MB)?")) { return $false }
     try { Install-StudioFont $font } catch { Write-Host "  $($_.Exception.Message) Your font stays the same." -ForegroundColor Yellow; return $false }
-    Write-Host "  $($font.name) is installed. If it does not show yet, close every Windows Terminal window and open it again." -ForegroundColor Green
+    Write-Host "  $($font.name) is installed." -ForegroundColor Green
     return $true
 }

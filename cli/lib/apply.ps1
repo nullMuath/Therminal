@@ -256,6 +256,15 @@ function Test-Font([string]$Name) {
     return $false
 }
 
+# Windows Terminal reads the list of fonts once, when it starts. A font that came later gives a warning until it is opened again.
+function Get-FontFolders { if ($env:THERMINAL_TEST_ROOT) { return "$env:THERMINAL_TEST_ROOT\fonts" }; return "$env:LOCALAPPDATA\Microsoft\Windows\Fonts", "$env:SystemRoot\Fonts" }
+function Get-TerminalStart { return Get-Process WindowsTerminal, WindowsTerminalPreview -ErrorAction SilentlyContinue | ForEach-Object { try { $_.StartTime } catch { } } | Sort-Object | Select-Object -First 1 }
+function Test-NewFont([string]$Face) {
+    $since = Get-TerminalStart; if (-not $since -or -not $Face) { return $false }
+    $files = @(Get-FontFolders | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Get-ChildItem -LiteralPath $_ -File -Filter "$($Face -replace '[\s*?\[\]]', '')-*" -ErrorAction SilentlyContinue })
+    return @($files | Where-Object { $_.CreationTime -gt $since }).Count -gt 0
+}
+
 function Get-SortedKey($Key) { return (([string]$Key).ToLower().Split('+') | Sort-Object) -join '+' }
 # Two commands are the same when they do the same thing, whether written as a word or as an object
 function Get-CommandText($Command) {
@@ -477,5 +486,9 @@ function Invoke-Apply($Paths, $o, [string]$Reason) {
     foreach ($x in $done) { Say $x 'Green' }
     if (-not $done.Count) { Say 'Window settings' 'Green' }
     foreach ($x in $notes) { Say $x 'Yellow' }
+    if ($o.FontFace -and $d.font.face -eq $o.FontFace -and (Test-NewFont $o.FontFace)) {
+        Say "The font '$($o.FontFace)' is new, and Windows Terminal only looks for fonts when it starts." 'Yellow'
+        Say 'If it warns that it cannot find the font, press OK. Then close every Windows Terminal window and open it again.' 'Yellow'
+    }
     return $profChanged
 }
