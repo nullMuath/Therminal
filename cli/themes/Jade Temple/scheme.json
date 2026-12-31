@@ -1,0 +1,23 @@
+{
+  "name": "Jade Temple",
+  "background": "#0A1714",
+  "black": "#2A3935",
+  "blue": "#5CA9E6",
+  "brightBlack": "#5E706B",
+  "brightBlue": "#76B7EA",
+  "brightCyan": "#6BE5D8",
+  "brightGreen": "#5ED8AB",
+  "brightPurple": "#CC9EE5",
+  "brightRed": "#F17C6E",
+  "brightWhite": "#EBF6F2",
+  "brightYellow": "#EDC875",
+  "cursorColor": "#5CA9E6",
+  "cyan": "#4FE0D0",
+  "foreground": "#D3EBE2",
+  "green": "#3FD19B",
+  "purple": "#C28BE0",
+  "red": "#EE6352",
+  "selectionBackground": "#293E42",
+  "white": "#ABC1B9",
+  "yellow": "#E9BE5B"
+}

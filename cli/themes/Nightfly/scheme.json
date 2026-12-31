@@ -1,0 +1,23 @@
+{
+  "name": "Nightfly",
+  "background": "#011627",
+  "black": "#1F3140",
+  "blue": "#82AAFF",
+  "brightBlack": "#576673",
+  "brightBlue": "#96B8FF",
+  "brightCyan": "#93E1D2",
+  "brightGreen": "#B0D578",
+  "brightPurple": "#D0A3ED",
+  "brightRed": "#FC6D6A",
+  "brightWhite": "#E1E3E5",
+  "brightYellow": "#E7D89D",
+  "cursorColor": "#82AAFF",
+  "cyan": "#7FDBCA",
+  "foreground": "#BDC1C6",
+  "green": "#A1CD5E",
+  "purple": "#C792EA",
+  "red": "#FC514E",
+  "selectionBackground": "#243950",
+  "white": "#979FA6",
+  "yellow": "#E3D18A"
+}

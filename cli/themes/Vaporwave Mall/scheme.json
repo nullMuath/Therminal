@@ -1,0 +1,23 @@
+{
+  "name": "Vaporwave Mall",
+  "background": "#1A0F2E",
+  "black": "#3D314F",
+  "blue": "#6FB4FF",
+  "brightBlack": "#756986",
+  "brightBlue": "#86C0FF",
+  "brightCyan": "#76F4F4",
+  "brightGreen": "#83F2BD",
+  "brightPurple": "#FF8FE5",
+  "brightRed": "#FF789D",
+  "brightWhite": "#F9F4FF",
+  "brightYellow": "#FFE68F",
+  "cursorColor": "#6FB4FF",
+  "cyan": "#5CF2F2",
+  "foreground": "#F2E6FF",
+  "green": "#6BF0B0",
+  "purple": "#FF7AE0",
+  "red": "#FF5E8A",
+  "selectionBackground": "#3B395C",
+  "white": "#C7BBD5",
+  "yellow": "#FFE17A"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Snazzy",
+  "background": "#282A36",
+  "black": "#484A53",
+  "blue": "#57C7FF",
+  "brightBlack": "#7C7D82",
+  "brightBlue": "#72D0FF",
+  "brightCyan": "#AAF0FE",
+  "brightGreen": "#74F8A0",
+  "brightPurple": "#FF82CB",
+  "brightRed": "#FF7672",
+  "brightWhite": "#F8F8F6",
+  "brightYellow": "#F5FAAD",
+  "cursorColor": "#57C7FF",
+  "cyan": "#9AEDFE",
+  "foreground": "#EFF0EB",
+  "green": "#5AF78E",
+  "purple": "#FF6AC1",
+  "red": "#FF5C57",
+  "selectionBackground": "#435160",
+  "white": "#C7C8C7",
+  "yellow": "#F3F99D"
+}

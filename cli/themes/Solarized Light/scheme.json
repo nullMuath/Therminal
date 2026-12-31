@@ -1,0 +1,23 @@
+{
+  "name": "Solarized Light",
+  "background": "#FDF6E3",
+  "black": "#46585E",
+  "blue": "#268BD2",
+  "brightBlack": "#878F82",
+  "brightBlue": "#2178B5",
+  "brightCyan": "#228079",
+  "brightGreen": "#6B7B00",
+  "brightPurple": "#B52E70",
+  "brightRed": "#BD2B28",
+  "brightWhite": "#4F6369",
+  "brightYellow": "#936F00",
+  "cursorColor": "#268BD2",
+  "cyan": "#27958D",
+  "foreground": "#586E75",
+  "green": "#7C8F00",
+  "purple": "#D33682",
+  "red": "#DC322F",
+  "selectionBackground": "#DFE2D9",
+  "white": "#84918E",
+  "yellow": "#AB8100"
+}

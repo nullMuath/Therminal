@@ -1,0 +1,23 @@
+{
+  "name": "Grape Static",
+  "background": "#120A1C",
+  "black": "#342C3F",
+  "blue": "#7F9BFF",
+  "brightBlack": "#6C6377",
+  "brightBlue": "#93ABFF",
+  "brightCyan": "#72DDEA",
+  "brightGreen": "#8AE097",
+  "brightPurple": "#DE7FFF",
+  "brightRed": "#FF708D",
+  "brightWhite": "#F5F0FA",
+  "brightYellow": "#F7CE76",
+  "cursorColor": "#7F9BFF",
+  "cyan": "#57D6E6",
+  "foreground": "#E9DDF5",
+  "green": "#74DA83",
+  "purple": "#D867FF",
+  "red": "#FF5577",
+  "selectionBackground": "#36314D",
+  "white": "#BEB3CA",
+  "yellow": "#F5C55C"
+}

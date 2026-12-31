@@ -1,0 +1,23 @@
+{
+  "name": "Material Ocean",
+  "background": "#0F111A",
+  "black": "#272A37",
+  "blue": "#82AAFF",
+  "brightBlack": "#5B6076",
+  "brightBlue": "#96B8FF",
+  "brightCyan": "#9CE2FF",
+  "brightGreen": "#CDEC9F",
+  "brightPurple": "#D0A3ED",
+  "brightRed": "#F2888E",
+  "brightWhite": "#D7DAE8",
+  "brightYellow": "#FFD383",
+  "cursorColor": "#82AAFF",
+  "cyan": "#89DDFF",
+  "foreground": "#A6ACCD",
+  "green": "#C3E88D",
+  "purple": "#C792EA",
+  "red": "#F07178",
+  "selectionBackground": "#2C3347",
+  "white": "#888DA9",
+  "yellow": "#FFCB6B"
+}

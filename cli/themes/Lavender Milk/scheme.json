@@ -1,0 +1,23 @@
+{
+  "name": "Lavender Milk",
+  "background": "#F6F2FC",
+  "black": "#2E2742",
+  "blue": "#4B64D8",
+  "brightBlack": "#8F87A1",
+  "brightBlue": "#4056BA",
+  "brightCyan": "#1A7081",
+  "brightGreen": "#36774F",
+  "brightPurple": "#783BA9",
+  "brightRed": "#A72E5C",
+  "brightWhite": "#342C4A",
+  "brightYellow": "#905B0F",
+  "cursorColor": "#4B64D8",
+  "cyan": "#1E8296",
+  "foreground": "#3A3152",
+  "green": "#3F8A5C",
+  "purple": "#8B45C4",
+  "red": "#C2356B",
+  "selectionBackground": "#D9D7EC",
+  "white": "#817A93",
+  "yellow": "#A86A12"
+}

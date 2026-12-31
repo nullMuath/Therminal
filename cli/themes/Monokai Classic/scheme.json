@@ -1,0 +1,23 @@
+{
+  "name": "Monokai Classic",
+  "background": "#272822",
+  "black": "#484943",
+  "blue": "#66D9EF",
+  "brightBlack": "#7F7F79",
+  "brightBlue": "#7EDFF2",
+  "brightCyan": "#B0F2E8",
+  "brightGreen": "#B4E74F",
+  "brightPurple": "#BB95FF",
+  "brightRed": "#FA4989",
+  "brightWhite": "#FCFCF9",
+  "brightYellow": "#EAE18A",
+  "cursorColor": "#66D9EF",
+  "cyan": "#A1EFE4",
+  "foreground": "#F8F8F2",
+  "green": "#A6E22E",
+  "purple": "#AE81FF",
+  "red": "#F92672",
+  "selectionBackground": "#45524F",
+  "white": "#CECEC8",
+  "yellow": "#E6DB74"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Fjord",
+  "background": "#22303C",
+  "black": "#404D58",
+  "blue": "#8DB8E2",
+  "brightBlack": "#707C86",
+  "brightBlue": "#9FC3E7",
+  "brightCyan": "#99D4D8",
+  "brightGreen": "#ACD0AF",
+  "brightPurple": "#C9B4E2",
+  "brightRed": "#E59D99",
+  "brightWhite": "#EFF4F6",
+  "brightYellow": "#EAD39E",
+  "cursorColor": "#8DB8E2",
+  "cyan": "#86CCD0",
+  "foreground": "#DCE6EC",
+  "green": "#9CC7A0",
+  "purple": "#BFA6DC",
+  "red": "#E08A86",
+  "selectionBackground": "#425362",
+  "white": "#B7C2C9",
+  "yellow": "#E6CB8C"
+}

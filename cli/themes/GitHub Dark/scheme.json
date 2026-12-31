@@ -1,0 +1,23 @@
+{
+  "name": "GitHub Dark",
+  "background": "#0D1117",
+  "black": "#30343A",
+  "blue": "#58A6FF",
+  "brightBlack": "#686D73",
+  "brightBlue": "#73B4FF",
+  "brightCyan": "#59CED7",
+  "brightGreen": "#5EC46C",
+  "brightPurple": "#C79EFF",
+  "brightRed": "#FF9089",
+  "brightWhite": "#F4F7FA",
+  "brightYellow": "#D9A945",
+  "cursorColor": "#58A6FF",
+  "cyan": "#39C5CF",
+  "foreground": "#E6EDF3",
+  "green": "#3FB950",
+  "purple": "#BC8CFF",
+  "red": "#FF7B72",
+  "selectionBackground": "#2D3A49",
+  "white": "#BBC1C7",
+  "yellow": "#D29922"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Ayu Dark",
+  "background": "#0B0E14",
+  "black": "#282A2E",
+  "blue": "#59C2FF",
+  "brightBlack": "#5F6060",
+  "brightBlue": "#74CCFF",
+  "brightCyan": "#A6EAD3",
+  "brightGreen": "#B8DF69",
+  "brightPurple": "#D9B4FF",
+  "brightRed": "#F2888E",
+  "brightWhite": "#E2E1DE",
+  "brightYellow": "#FFC06F",
+  "cursorColor": "#59C2FF",
+  "cyan": "#95E6CB",
+  "foreground": "#BFBDB6",
+  "green": "#AAD94C",
+  "purple": "#D2A6FF",
+  "red": "#F07178",
+  "selectionBackground": "#273540",
+  "white": "#9B9A96",
+  "yellow": "#FFB454"
+}

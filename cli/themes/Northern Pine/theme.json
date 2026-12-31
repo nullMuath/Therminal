@@ -1,0 +1,11 @@
+{
+  "mode": "dark",
+  "useAcrylic": true,
+  "opacity": 85,
+  "logo": [
+    "#6CCBB2",
+    "#78AFCB",
+    "#C39AC6",
+    "#D9C36A"
+  ]
+}

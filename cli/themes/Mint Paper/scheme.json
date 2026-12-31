@@ -1,0 +1,23 @@
+{
+  "name": "Mint Paper",
+  "background": "#F0F8F2",
+  "black": "#192E23",
+  "blue": "#2B6CB0",
+  "brightBlack": "#7F9388",
+  "brightBlue": "#255D97",
+  "brightCyan": "#0D6D67",
+  "brightGreen": "#1C6940",
+  "brightPurple": "#6C4490",
+  "brightRed": "#A53B36",
+  "brightWhite": "#1C3428",
+  "brightYellow": "#81600A",
+  "cursorColor": "#2B6CB0",
+  "cyan": "#0F7F78",
+  "foreground": "#1F3A2C",
+  "green": "#217A4B",
+  "purple": "#7E4FA8",
+  "red": "#C0453F",
+  "selectionBackground": "#D0DEDD",
+  "white": "#6E8277",
+  "yellow": "#96700C"
+}

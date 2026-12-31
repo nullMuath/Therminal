@@ -1,0 +1,23 @@
+{
+  "name": "Peach Soda",
+  "background": "#FFF3EA",
+  "black": "#3B231D",
+  "blue": "#3E68C4",
+  "brightBlack": "#A0877C",
+  "brightBlue": "#3559A9",
+  "brightCyan": "#19746E",
+  "brightGreen": "#447732",
+  "brightPurple": "#903B85",
+  "brightRed": "#B23240",
+  "brightWhite": "#432820",
+  "brightYellow": "#9E5A09",
+  "cursorColor": "#3E68C4",
+  "cyan": "#1D8780",
+  "foreground": "#4A2C24",
+  "green": "#4F8A3A",
+  "purple": "#A8459B",
+  "red": "#CF3A4B",
+  "selectionBackground": "#E1D8D7",
+  "white": "#8F786F",
+  "yellow": "#B8690B"
+}

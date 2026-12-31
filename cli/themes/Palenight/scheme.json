@@ -1,0 +1,23 @@
+{
+  "name": "Palenight",
+  "background": "#292D3E",
+  "black": "#414656",
+  "blue": "#82AAFF",
+  "brightBlack": "#717888",
+  "brightBlue": "#96B8FF",
+  "brightCyan": "#9CE2FF",
+  "brightGreen": "#B7D092",
+  "brightPurple": "#D0A3ED",
+  "brightRed": "#FF7089",
+  "brightWhite": "#E2E6EC",
+  "brightYellow": "#FFD383",
+  "cursorColor": "#82AAFF",
+  "cyan": "#89DDFF",
+  "foreground": "#BFC7D5",
+  "green": "#A9C77D",
+  "purple": "#C792EA",
+  "red": "#FF5572",
+  "selectionBackground": "#434C64",
+  "white": "#A1A8B7",
+  "yellow": "#FFCB6B"
+}

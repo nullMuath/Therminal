@@ -1,0 +1,23 @@
+{
+  "name": "Everblush",
+  "background": "#141B1E",
+  "black": "#343A3C",
+  "blue": "#67B0E8",
+  "brightBlack": "#676B6D",
+  "brightBlue": "#7FBDEC",
+  "brightCyan": "#84C9C9",
+  "brightGreen": "#9ED793",
+  "brightPurple": "#CD93DC",
+  "brightRed": "#E98A8A",
+  "brightWhite": "#EEEEEE",
+  "brightYellow": "#E9D083",
+  "cursorColor": "#67B0E8",
+  "cyan": "#6CBFBF",
+  "foreground": "#DADADA",
+  "green": "#8CCF7E",
+  "purple": "#C47FD5",
+  "red": "#E57474",
+  "selectionBackground": "#334049",
+  "white": "#B2B4B4",
+  "yellow": "#E5C76B"
+}

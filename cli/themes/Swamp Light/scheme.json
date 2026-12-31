@@ -1,0 +1,23 @@
+{
+  "name": "Swamp Light",
+  "background": "#1A1F0F",
+  "black": "#3A3F2C",
+  "blue": "#7DAEC0",
+  "brightBlack": "#6D725B",
+  "brightBlue": "#92BBCA",
+  "brightCyan": "#8ECDAF",
+  "brightGreen": "#B3D267",
+  "brightPurple": "#D0A4C1",
+  "brightRed": "#E58B74",
+  "brightWhite": "#F1F3E5",
+  "brightYellow": "#ECDB69",
+  "cursorColor": "#7DAEC0",
+  "cyan": "#79C4A0",
+  "foreground": "#E0E5C5",
+  "green": "#A5C94A",
+  "purple": "#C793B5",
+  "red": "#E0755A",
+  "selectionBackground": "#3B4536",
+  "white": "#B8BDA1",
+  "yellow": "#E8D44D"
+}

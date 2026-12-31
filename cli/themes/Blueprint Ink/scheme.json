@@ -1,0 +1,23 @@
+{
+  "name": "Blueprint Ink",
+  "background": "#000000",
+  "black": "#222427",
+  "blue": "#6FA8F5",
+  "brightBlack": "#5A6067",
+  "brightBlue": "#86B6F7",
+  "brightCyan": "#8AD7F2",
+  "brightGreen": "#91D3C3",
+  "brightPurple": "#B2B4F4",
+  "brightRed": "#F29DAB",
+  "brightWhite": "#EDF3FA",
+  "brightYellow": "#D2DAB6",
+  "cursorColor": "#6FA8F5",
+  "cyan": "#74CFEF",
+  "foreground": "#D6E4F5",
+  "green": "#7CCBB8",
+  "purple": "#A3A6F2",
+  "red": "#F08A9B",
+  "selectionBackground": "#242C36",
+  "white": "#ABB6C4",
+  "yellow": "#C9D3A8"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Nightfox",
+  "background": "#192330",
+  "black": "#363E49",
+  "blue": "#719CD6",
+  "brightBlack": "#676E76",
+  "brightBlue": "#88ACDD",
+  "brightCyan": "#7CD5D7",
+  "brightGreen": "#95BEAA",
+  "brightPurple": "#AD8EDD",
+  "brightRed": "#D26B84",
+  "brightWhite": "#E8E9E9",
+  "brightYellow": "#E1CA8A",
+  "cursorColor": "#719CD6",
+  "cyan": "#63CDCF",
+  "foreground": "#CDCECF",
+  "green": "#81B29A",
+  "purple": "#9D79D6",
+  "red": "#C94F6D",
+  "selectionBackground": "#364354",
+  "white": "#A9ACAF",
+  "yellow": "#DBC074"
+}

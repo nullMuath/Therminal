@@ -1,0 +1,23 @@
+{
+  "name": "Zenburn",
+  "background": "#3F3F3F",
+  "black": "#585856",
+  "blue": "#94BFF3",
+  "brightBlack": "#8B8B84",
+  "brightBlue": "#A5C9F5",
+  "brightCyan": "#A4E5E7",
+  "brightGreen": "#AECEAE",
+  "brightPurple": "#E29ECD",
+  "brightRed": "#ECA4A4",
+  "brightWhite": "#EFEFE8",
+  "brightYellow": "#F2E4BC",
+  "cursorColor": "#94BFF3",
+  "cyan": "#93E0E3",
+  "foreground": "#DCDCCC",
+  "green": "#9FC59F",
+  "purple": "#DC8CC3",
+  "red": "#E89393",
+  "selectionBackground": "#5A5E62",
+  "white": "#BDBDB0",
+  "yellow": "#F0DFAF"
+}

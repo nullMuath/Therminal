@@ -1,0 +1,23 @@
+{
+  "name": "Poimandres",
+  "background": "#1B1E28",
+  "black": "#3B404A",
+  "blue": "#89DDFF",
+  "brightBlack": "#6F7681",
+  "brightBlue": "#9CE2FF",
+  "brightCyan": "#BADDFF",
+  "brightGreen": "#77E8D0",
+  "brightPurple": "#FCCEED",
+  "brightRed": "#D87FAD",
+  "brightWhite": "#F3F8FD",
+  "brightYellow": "#FFFBCC",
+  "cursorColor": "#89DDFF",
+  "cyan": "#ADD7FF",
+  "foreground": "#E4F0FB",
+  "green": "#5DE4C7",
+  "purple": "#FCC5E9",
+  "red": "#D0679D",
+  "selectionBackground": "#3D4A57",
+  "white": "#BCC6D1",
+  "yellow": "#FFFAC2"
+}

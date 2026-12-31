@@ -1,0 +1,23 @@
+{
+  "name": "Dawnfox",
+  "background": "#FAF4ED",
+  "black": "#464261",
+  "blue": "#286983",
+  "brightBlack": "#92899B",
+  "brightBlue": "#225A71",
+  "brightCyan": "#487D86",
+  "brightGreen": "#537464",
+  "brightPurple": "#7C6991",
+  "brightRed": "#9B5569",
+  "brightWhite": "#4E4A6D",
+  "brightYellow": "#A36511",
+  "cursorColor": "#286983",
+  "cyan": "#54919C",
+  "foreground": "#575279",
+  "green": "#618774",
+  "purple": "#907AA9",
+  "red": "#B4637A",
+  "selectionBackground": "#DCDCDB",
+  "white": "#908AA0",
+  "yellow": "#BE7614"
+}

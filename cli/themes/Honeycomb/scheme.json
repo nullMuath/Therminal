@@ -1,0 +1,23 @@
+{
+  "name": "Honeycomb",
+  "background": "#1C1508",
+  "black": "#3F3726",
+  "blue": "#8FB3D9",
+  "brightBlack": "#786E57",
+  "brightBlue": "#A1BFDF",
+  "brightCyan": "#9ED3BD",
+  "brightGreen": "#C0CC72",
+  "brightPurple": "#E2AFD1",
+  "brightRed": "#F28F6F",
+  "brightWhite": "#FBF5E4",
+  "brightYellow": "#FFD15C",
+  "cursorColor": "#FFC83D",
+  "cyan": "#8CCBB0",
+  "foreground": "#F7E8C4",
+  "green": "#B4C257",
+  "purple": "#DDA0C8",
+  "red": "#EF7A54",
+  "selectionBackground": "#413E34",
+  "white": "#CBBE9E",
+  "yellow": "#FFC83D"
+}

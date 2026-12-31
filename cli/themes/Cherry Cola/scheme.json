@@ -1,0 +1,23 @@
+{
+  "name": "Cherry Cola",
+  "background": "#1F0A12",
+  "black": "#422C34",
+  "blue": "#86A8F0",
+  "brightBlack": "#7B626A",
+  "brightBlue": "#99B6F2",
+  "brightCyan": "#8FDAD8",
+  "brightGreen": "#9ED29D",
+  "brightPurple": "#F694CA",
+  "brightRed": "#FF6984",
+  "brightWhite": "#FCEFF3",
+  "brightYellow": "#FFCD83",
+  "cursorColor": "#FFC36B",
+  "cyan": "#7AD3D0",
+  "foreground": "#F9DCE4",
+  "green": "#8CC98A",
+  "purple": "#F480C0",
+  "red": "#FF4D6D",
+  "selectionBackground": "#423242",
+  "white": "#CDB2BA",
+  "yellow": "#FFC36B"
+}

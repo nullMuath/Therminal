@@ -1,0 +1,23 @@
+{
+  "name": "Cobalt Two",
+  "background": "#193549",
+  "black": "#3E5566",
+  "blue": "#6FB7FF",
+  "brightBlack": "#7A8A95",
+  "brightBlue": "#86C3FF",
+  "brightCyan": "#94FCFF",
+  "brightGreen": "#5ADF29",
+  "brightPurple": "#FCA5FF",
+  "brightRed": "#FF7B9E",
+  "brightWhite": "#FFFFFF",
+  "brightYellow": "#FFCF29",
+  "cursorColor": "#6FB7FF",
+  "cyan": "#80FCFF",
+  "foreground": "#FFFFFF",
+  "green": "#3AD900",
+  "purple": "#FB94FF",
+  "red": "#FF628C",
+  "selectionBackground": "#3C5A71",
+  "white": "#D1D7DB",
+  "yellow": "#FFC600"
+}

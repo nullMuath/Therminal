@@ -1,0 +1,23 @@
+{
+  "name": "Duskfox",
+  "background": "#232136",
+  "black": "#413F54",
+  "blue": "#569FBA",
+  "brightBlack": "#727086",
+  "brightBlue": "#71AEC5",
+  "brightCyan": "#ACD7DE",
+  "brightGreen": "#B2C89E",
+  "brightPurple": "#CDB5EB",
+  "brightRed": "#EE86A3",
+  "brightWhite": "#F1F0FA",
+  "brightYellow": "#F7CB8D",
+  "cursorColor": "#569FBA",
+  "cyan": "#9CCFD8",
+  "foreground": "#E0DEF4",
+  "green": "#A3BE8C",
+  "purple": "#C4A7E7",
+  "red": "#EB6F92",
+  "selectionBackground": "#3D4459",
+  "white": "#BAB8CE",
+  "yellow": "#F6C177"
+}

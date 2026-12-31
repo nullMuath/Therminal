@@ -1,0 +1,23 @@
+{
+  "name": "GitHub Light",
+  "background": "#FFFFFF",
+  "black": "#191C20",
+  "blue": "#0969DA",
+  "brightBlack": "#919496",
+  "brightBlue": "#085ABB",
+  "brightCyan": "#176B71",
+  "brightGreen": "#0F5523",
+  "brightPurple": "#7045C0",
+  "brightRed": "#B21D28",
+  "brightWhite": "#1C2024",
+  "brightYellow": "#6C4300",
+  "cursorColor": "#0969DA",
+  "cyan": "#1B7C83",
+  "foreground": "#1F2328",
+  "green": "#116329",
+  "purple": "#8250DF",
+  "red": "#CF222E",
+  "selectionBackground": "#D9E1EB",
+  "white": "#74777A",
+  "yellow": "#7D4E00"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Flexoki Light",
+  "background": "#FFFCF0",
+  "black": "#0D0C0C",
+  "blue": "#205EA6",
+  "brightBlack": "#94908A",
+  "brightBlue": "#1C518F",
+  "brightCyan": "#1F716A",
+  "brightGreen": "#586E09",
+  "brightPurple": "#8A285F",
+  "brightRed": "#962923",
+  "brightWhite": "#0E0E0E",
+  "brightYellow": "#957101",
+  "cursorColor": "#205EA6",
+  "cyan": "#24837B",
+  "foreground": "#100F0F",
+  "green": "#66800B",
+  "purple": "#A02F6F",
+  "red": "#AF3029",
+  "selectionBackground": "#DADCD8",
+  "white": "#6B6964",
+  "yellow": "#AD8301"
+}

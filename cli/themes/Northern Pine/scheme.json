@@ -1,0 +1,23 @@
+{
+  "name": "Northern Pine",
+  "background": "#10201A",
+  "black": "#304039",
+  "blue": "#78AFCB",
+  "brightBlack": "#64736A",
+  "brightBlue": "#8EBCD3",
+  "brightCyan": "#84D3BE",
+  "brightGreen": "#93D38F",
+  "brightPurple": "#CDAACF",
+  "brightRed": "#E99383",
+  "brightWhite": "#EDF4EE",
+  "brightYellow": "#DFCD82",
+  "cursorColor": "#78AFCB",
+  "cyan": "#6CCBB2",
+  "foreground": "#D8E6D9",
+  "green": "#7FCB7A",
+  "purple": "#C39AC6",
+  "red": "#E57F6B",
+  "selectionBackground": "#314542",
+  "white": "#B0BEB3",
+  "yellow": "#D9C36A"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Terafox",
+  "background": "#152528",
+  "black": "#364547",
+  "blue": "#5A93AA",
+  "brightBlack": "#6D7879",
+  "brightBlue": "#74A4B8",
+  "brightCyan": "#B0D5DE",
+  "brightGreen": "#8FB3B0",
+  "brightPurple": "#BA7691",
+  "brightRed": "#EC766D",
+  "brightWhite": "#F4F6F6",
+  "brightYellow": "#FDB393",
+  "cursorColor": "#5A93AA",
+  "cyan": "#A1CDD8",
+  "foreground": "#E6EAEA",
+  "green": "#7AA4A1",
+  "purple": "#AD5C7C",
+  "red": "#E85C51",
+  "selectionBackground": "#34474C",
+  "white": "#BCC3C3",
+  "yellow": "#FDA47F"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Oceanic Next",
+  "background": "#1B2B34",
+  "black": "#394851",
+  "blue": "#6699CC",
+  "brightBlack": "#6A7680",
+  "brightBlue": "#7EA9D4",
+  "brightCyan": "#79BFBF",
+  "brightGreen": "#A9D0A5",
+  "brightPurple": "#CEA5CE",
+  "brightRed": "#EF797F",
+  "brightWhite": "#EDF0F5",
+  "brightYellow": "#FBD17C",
+  "cursorColor": "#6699CC",
+  "cyan": "#5FB3B3",
+  "foreground": "#D8DEE9",
+  "green": "#99C794",
+  "purple": "#C594C5",
+  "red": "#EC5F67",
+  "selectionBackground": "#384B59",
+  "white": "#B2BAC5",
+  "yellow": "#FAC863"
+}

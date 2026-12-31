@@ -1,0 +1,23 @@
+{
+  "name": "Ayu Light",
+  "background": "#FCFCFC",
+  "black": "#4A4E52",
+  "blue": "#1E91E3",
+  "brightBlack": "#8F9295",
+  "brightBlue": "#1A7DC3",
+  "brightCyan": "#308569",
+  "brightGreen": "#4A842E",
+  "brightPurple": "#8C69AF",
+  "brightRed": "#C64545",
+  "brightWhite": "#53575C",
+  "brightYellow": "#A7690C",
+  "cursorColor": "#1E91E3",
+  "cyan": "#389B7A",
+  "foreground": "#5C6166",
+  "green": "#569A35",
+  "purple": "#A37ACC",
+  "red": "#E65050",
+  "selectionBackground": "#DDE7EE",
+  "white": "#8E9295",
+  "yellow": "#C27A0E"
+}

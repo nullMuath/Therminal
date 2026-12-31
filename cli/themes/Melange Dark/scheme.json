@@ -1,0 +1,23 @@
+{
+  "name": "Melange Dark",
+  "background": "#292522",
+  "black": "#48433F",
+  "blue": "#A3A9CE",
+  "brightBlack": "#7B746E",
+  "brightBlue": "#B2B7D6",
+  "brightCyan": "#9CBFC2",
+  "brightGreen": "#99C2A6",
+  "brightPurple": "#D7ABCC",
+  "brightRed": "#DB8D7E",
+  "brightWhite": "#F6F2ED",
+  "brightYellow": "#EECA84",
+  "cursorColor": "#A3A9CE",
+  "cyan": "#89B3B6",
+  "foreground": "#ECE1D7",
+  "green": "#85B695",
+  "purple": "#CF9BC2",
+  "red": "#D47766",
+  "selectionBackground": "#4C4849",
+  "white": "#C5BBB3",
+  "yellow": "#EBC06D"
+}

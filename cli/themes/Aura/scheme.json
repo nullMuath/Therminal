@@ -1,0 +1,23 @@
+{
+  "name": "Aura",
+  "background": "#15141B",
+  "black": "#38373D",
+  "blue": "#82E2FF",
+  "brightBlack": "#706F74",
+  "brightBlue": "#96E7FF",
+  "brightCyan": "#7AE4FF",
+  "brightGreen": "#7AFFD2",
+  "brightPurple": "#B18DFF",
+  "brightRed": "#FF7F7F",
+  "brightWhite": "#F7F6F7",
+  "brightYellow": "#FFD299",
+  "cursorColor": "#82E2FF",
+  "cyan": "#61DFFF",
+  "foreground": "#EDECEE",
+  "green": "#61FFCA",
+  "purple": "#A277FF",
+  "red": "#FF6767",
+  "selectionBackground": "#39424B",
+  "white": "#C2C1C4",
+  "yellow": "#FFCA85"
+}

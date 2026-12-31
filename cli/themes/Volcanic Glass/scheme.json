@@ -1,0 +1,23 @@
+{
+  "name": "Volcanic Glass",
+  "background": "#140F0E",
+  "black": "#37302E",
+  "blue": "#7C9CD0",
+  "brightBlack": "#706661",
+  "brightBlue": "#91ACD8",
+  "brightCyan": "#79C3BB",
+  "brightGreen": "#ADC274",
+  "brightPurple": "#E587AA",
+  "brightRed": "#FF745B",
+  "brightWhite": "#F8F0EC",
+  "brightYellow": "#FFBD5A",
+  "cursorColor": "#FFB03B",
+  "cyan": "#5FB8AE",
+  "foreground": "#F0DED4",
+  "green": "#9DB65A",
+  "purple": "#E0709A",
+  "red": "#FF5A3C",
+  "selectionBackground": "#383539",
+  "white": "#C4B5AC",
+  "yellow": "#FFB03B"
+}

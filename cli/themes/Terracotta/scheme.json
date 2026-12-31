@@ -1,0 +1,23 @@
+{
+  "name": "Terracotta",
+  "background": "#2A1B16",
+  "black": "#4A3A34",
+  "blue": "#8AA6C9",
+  "brightBlack": "#7E6D64",
+  "brightBlue": "#9DB4D2",
+  "brightCyan": "#99C6BB",
+  "brightGreen": "#B6BE82",
+  "brightPurple": "#D7A1B6",
+  "brightRed": "#E78975",
+  "brightWhite": "#F9F1EA",
+  "brightYellow": "#E9C17F",
+  "cursorColor": "#E5B567",
+  "cyan": "#86BBAE",
+  "foreground": "#F2DFD0",
+  "green": "#A8B26A",
+  "purple": "#CF8FA8",
+  "red": "#E2725B",
+  "selectionBackground": "#4B403E",
+  "white": "#CAB8AB",
+  "yellow": "#E5B567"
+}

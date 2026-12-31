@@ -1,0 +1,23 @@
+{
+  "name": "Paper Lantern",
+  "background": "#000000",
+  "black": "#262421",
+  "blue": "#A9B8CC",
+  "brightBlack": "#645F57",
+  "brightBlue": "#B7C3D4",
+  "brightCyan": "#B3D2CA",
+  "brightGreen": "#BFC98F",
+  "brightPurple": "#DFB7C4",
+  "brightRed": "#F29482",
+  "brightWhite": "#F8F2EA",
+  "brightYellow": "#F5CB8E",
+  "cursorColor": "#A9B8CC",
+  "cyan": "#A5C9C0",
+  "foreground": "#EFE3D0",
+  "green": "#B3BF7A",
+  "purple": "#D9A9B9",
+  "red": "#F0806A",
+  "selectionBackground": "#2D2D2D",
+  "white": "#BFB6A6",
+  "yellow": "#F3C178"
+}

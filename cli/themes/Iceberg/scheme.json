@@ -1,0 +1,23 @@
+{
+  "name": "Iceberg",
+  "background": "#161821",
+  "black": "#32343D",
+  "blue": "#84A0C6",
+  "brightBlack": "#62646E",
+  "brightBlue": "#98AFCF",
+  "brightCyan": "#9CC3CC",
+  "brightGreen": "#C0C896",
+  "brightPurple": "#AFA4D0",
+  "brightRed": "#E78E8E",
+  "brightWhite": "#E5E6EA",
+  "brightYellow": "#E7B38E",
+  "cursorColor": "#84A0C6",
+  "cyan": "#89B8C2",
+  "foreground": "#C6C8D1",
+  "green": "#B4BE82",
+  "purple": "#A093C7",
+  "red": "#E27878",
+  "selectionBackground": "#353A47",
+  "white": "#A3A5AE",
+  "yellow": "#E2A478"
+}

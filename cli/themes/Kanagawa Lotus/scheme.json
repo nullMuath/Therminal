@@ -1,0 +1,23 @@
+{
+  "name": "Kanagawa Lotus",
+  "background": "#F2ECBC",
+  "black": "#434350",
+  "blue": "#4D699B",
+  "brightBlack": "#8B866A",
+  "brightBlue": "#425A85",
+  "brightCyan": "#4D6A65",
+  "brightGreen": "#5F7643",
+  "brightPurple": "#9A4E68",
+  "brightRed": "#AC3747",
+  "brightWhite": "#4C4C5A",
+  "brightYellow": "#666136",
+  "cursorColor": "#4D699B",
+  "cyan": "#597B75",
+  "foreground": "#545464",
+  "green": "#6F894E",
+  "purple": "#B35B79",
+  "red": "#C84053",
+  "selectionBackground": "#D8D5B2",
+  "white": "#89877D",
+  "yellow": "#77713F"
+}

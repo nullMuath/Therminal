@@ -1,0 +1,23 @@
+{
+  "name": "One Light",
+  "background": "#FAFAFA",
+  "black": "#2D2E35",
+  "blue": "#4078F2",
+  "brightBlack": "#8F8F94",
+  "brightBlue": "#3767D0",
+  "brightCyan": "#0172A2",
+  "brightGreen": "#428441",
+  "brightPurple": "#8F218D",
+  "brightRed": "#C44A3F",
+  "brightWhite": "#32343B",
+  "brightYellow": "#9D6C01",
+  "cursorColor": "#4078F2",
+  "cyan": "#0184BC",
+  "foreground": "#383A42",
+  "green": "#4D9A4C",
+  "purple": "#A626A4",
+  "red": "#E45649",
+  "selectionBackground": "#DCE0EB",
+  "white": "#828388",
+  "yellow": "#B77D01"
+}
