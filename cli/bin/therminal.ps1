@@ -4,6 +4,9 @@ $here = Split-Path -Parent $PSScriptRoot
 . "$here\lib\core.ps1"
 . "$here\lib\options.ps1"
 . "$here\lib\apply.ps1"
+. "$here\fonts.ps1"
+. "$here\look.ps1"
+. "$here\shell\history.ps1"
 
 # The website's address is the line in site.txt that starts with https://
 $Site = if ($env:THERMINAL_SITE) { $env:THERMINAL_SITE } else { ([regex]::Match((Read-Text "$here\site.txt"), '(?m)^https://\S+')).Value }
@@ -20,20 +23,26 @@ function Show-Help {
     $rows = @(
         @('studio', 'open the studio in your browser'), @('guide', 'open the guide'), @('list', 'list every theme, yours included'), @("'Tokyo Night'", 'use a theme'), @('--apply <code>', 'use a build from the studio'),
         @('--apply', 'the same, read from your clipboard'), $null,
+        @("save 'name'", 'keep everything you see now under a name'), @("'name'", 'bring it back'), @('saved', 'list the looks you saved'), @("delete 'name'", 'delete one of them'), $null,
         @('undo', 'go back one change'), @('redo', 'go forward again'), @('backups', 'list every backup'), @('restore <number>', 'go back to one of them'), @('restore original', 'go back to before Therminal'), $null,
-        @('focus on|off', 'hide or show the title bar'), @('suggestions inline|list|off', 'suggestions while you type'), @('commands', 'edit the / menu'), @('no-effects', 'turn effects off'), @('reset-prompt', 'go back to the normal prompt'), @('shortcuts', 'list the keyboard shortcuts'), $null,
-        @('extras', 'check for the font, Fastfetch and PSReadLine, and install them'), @('log', 'what changed and when'), @('update', 'get the newest version'), @('uninstall', 'remove Therminal')
+        @('focus on|off', 'hide or show the title bar'), @('suggestions inline|list|off', 'suggestions while you type'), @('menu on|off', 'the command menu on /'), @('history-search on|off', 'the history search on Ctrl+R'), @("add 'name' 'command'", 'add a command to the menu. {url} is a blank to fill in'), @("forget 'name'", 'take a command out of the menu'), @('commands', 'edit the menu as a file'), @('no-effects', 'turn effects off'), @('reset-prompt', 'go back to the normal prompt'), @('shortcuts', 'list the keyboard shortcuts'), $null,
+        @('font', 'see the fonts, or use one: therminal font fira code'), @('extras', 'check for the font, Fastfetch and PSReadLine, and install them'), @('log', 'what changed and when'), @('update', 'get the newest version'), @('uninstall', 'remove Therminal')
     )
-    foreach ($r in $rows) { if ($r) { Write-Host ('    {0,-30}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] -ForegroundColor Gray } else { Write-Host '' } }
+    foreach ($r in $rows) { if ($r) { Write-Host ('    {0,-30}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host " $($r[1])" -ForegroundColor Gray } else { Write-Host '' } }
     Write-Host ''
 }
 function Show-Shortcuts {
+    # the keys you chose, or the ones Therminal comes with
+    $typing = try { Read-Typing (Get-TherminalPaths) } catch { }; $own = $typing.keys; $keys = [ordered]@{}
+    $about = @{ closeTab = 'close the tab'; newTab = 'new tab'; nextTab = 'next tab'; prevTab = 'previous tab'; toggleFocusMode = 'show or hide the title bar' }
+    foreach ($p in @($typing.windowKeys.PSObject.Properties)) { if ($p) { $keys[$p.Name] = $p.Value } }; if (-not $keys.Count) { $keys = $script:DefaultKeys }
+    $key = { param($n, $d) if ($own.$n) { $own.$n } else { $d } }; $pretty = { param($k) (Get-Culture).TextInfo.ToTitleCase([string]$k) }
     Write-Host ''
     Say 'Window' 'White'
-    foreach ($r in @('Ctrl+W', 'close the tab'), @('Ctrl+N', 'new tab'), @('Ctrl+Tab', 'next tab'), @('Ctrl+Shift+Tab', 'previous tab'), @('Alt+Shift+F', 'show or hide the title bar')) { Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] }
+    foreach ($r in @($keys.Keys | ForEach-Object { , @((& $pretty $keys[$_]), $(if ($about[$_]) { $about[$_] } else { ($_ -creplace '([A-Z])', ' $1').ToLower() })) })) { Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] }
     Write-Host ''
     Say 'Typing' 'White'
-    foreach ($r in @('Right arrow', 'take the faded suggestion'), @('F2', 'switch between faded text and a list'), @('Tab', 'cycle through completions'), @('Up, Down', 'history that starts with what you typed'), @('Ctrl+R', 'search your history'), @('/', 'command menu, on an empty line')) { Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] }
+    foreach ($r in @((& $key 'accept' 'Right arrow'), 'take the faded suggestion'), @((& $key 'view' 'F2'), 'switch between faded text and a list'), @((& $key 'complete' 'Tab'), 'cycle through completions'), @('Up, Down', 'history that starts with what you typed'), @((& $key 'history' 'Ctrl+R'), 'search your history'), @((& $key 'menu' '/'), 'command menu, on an empty line'), @((& $key 'save' 'Alt+S'), 'save the line you typed to the command menu')) { Write-Host ('    {0,-18}' -f $r[0]) -ForegroundColor Cyan -NoNewline; Write-Host $r[1] }
     Write-Host ''
 }
 
@@ -80,9 +89,28 @@ function Show-ProfileHint($Paths) {
     } elseif ($env:THERMINAL_VIA_CMD) { Say 'Open a new tab to see your prompt.' }
 }
 
+function Test-CanAsk { return -not $env:THERMINAL_TEST_ROOT -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected }
+# the command you just ran may be a long one, and PowerShell already put it in your history
+function Clear-LongCommands {
+    try {
+        $Paths = Get-TherminalPaths; if ((Read-Typing $Paths).look.tidy -eq $false) { return }
+        $file = if ($env:THERMINAL_TEST_ROOT) { "$env:THERMINAL_TEST_ROOT\history.txt" } elseif (Get-Module PSReadLine) { (Get-PSReadLineOption).HistorySavePath } else { "$env:APPDATA\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt" }
+        Clear-TherminalFile $file; Clear-TherminalMemory { param($l) Test-TherminalLong $l }
+    } catch { }
+}
+
 function Use-Build($Paths, $o, [string]$Reason) {
     if (-not $Reason) { $Reason = if ($o.Contains('SaveAs')) { "Saved and applied '$($o.SaveAs)'" } elseif ($o.Contains('Theme')) { "Applied $($o.Theme)" } else { 'Changed the look' } }
+    # a script or a test has nobody to answer, so it never asks
+    $canAsk = Test-CanAsk
+    if ($canAsk -and ($o.Contains('FastfetchB64') -or $o.Contains('FontFace'))) {
+        $config = if ($o.Contains('FastfetchB64')) { $o.FastfetchB64 } elseif ((Read-Text $Paths.profile).Contains($script:Blocks.startup[0])) { Read-Text $Paths.fastfetch }
+        $face = if ($o.FontFace) { $o.FontFace } else { [string](Read-Settings $Paths).profiles.defaults.font.face }
+        $icons = Get-IconFont $config $face { param($t) (Read-Host "$t (y/n)") -match '^y' }; if ($icons) { $o['FontFace'] = $icons }
+    }
+    if ($o.FontFace -and $canAsk -and (Confirm-Font $o.FontFace { param($t) (Read-Host "$t (y/n)") -match '^y' })) { $script:FontReady = $o.FontFace }
     $script = Invoke-Apply $Paths $o $Reason
+    if ($o.Contains('SaveAs')) { Save-Look $Paths $o.SaveAs }
     if ($script) { Show-ProfileHint $Paths }
     Say "To go back: therminal undo"
 }
@@ -181,6 +209,42 @@ function Invoke-Therminal([object[]]$a) {
             $v = switch -Regex ([string]$rest[0]) { '^(inline|on)$' { 'inline' } '^list$' { 'list' } '^off$' { 'off' } default { throw "Use 'therminal suggestions inline', 'list' or 'off'." } }
             Use-Build $Paths (Read-Options '-Suggestions', $v) "Set suggestions to $v"; return
         }
+        '^(menu|history-search)$' {
+            $v = switch -Regex ([string]$rest[0]) { '^on$' { 'on' } '^off$' { 'off' } default { throw "Use 'therminal $first on' or 'therminal $first off'." } }
+            Use-Build $Paths (Read-Options $(if ($first -eq 'menu') { '-CommandMenu' } else { '-HistoryMenu' }), $v) "Turned the $(if ($first -eq 'menu') { 'command menu' } else { 'history search' }) $v"; return
+        }
+        '^save$' {
+            $name = ($rest -join ' ').Trim().Trim("'"); if (-not $name -and (Test-CanAsk)) { $name = "$(Read-Host '  Name for this look')".Trim() }
+            if (-not $name) { throw "Give it a name: therminal save 'My look'" }
+            try { $name = Read-Value 'Name' 'name' $name } catch { throw "Use a plain name, without \ / : * ? "" < > |. To add a command to your menu: therminal add 'name' 'command'" }
+            if ($name -in 'help', 'shortcuts', 'keys', 'studio', 'open', 'builder', 'guide', 'version', 'list', 'themes', 'apply', 'paste', 'undo', 'redo', 'backups', 'history', 'restore', 'focus', 'suggestions', 'menu', 'history-search', 'save', 'add', 'forget', 'delete', 'commands', 'reset-prompt', 'log', 'logs', 'extras', 'font', 'fonts', 'update', 'uninstall') { throw "'$name' is already a Therminal command. Pick another name." }
+            $there = Test-Path -LiteralPath "$(Get-LookDir $Paths $name)\scheme.json"
+            if ($there -and (Test-CanAsk) -and (Read-Host "  You already have '$name'. Replace it with what you see now? (y/n)") -notmatch '^y') { Say 'Nothing was changed.'; return }
+            Save-Look $Paths $name; Write-Log $Paths "Saved the look '$name'"
+            Say "$(if ($there) { 'Replaced' } else { 'Saved' }) '$name' with everything you see now." 'Green'; Say "Bring it back any time: therminal '$name'"; return
+        }
+        '^saved$' {
+            $own = @(Get-Themes $Paths | Where-Object { $_.Own }); if (-not $own.Count) { Say "Nothing saved yet. Keep what you see now with: therminal save 'My look'"; return }
+            foreach ($t in $own) { Say ('  {0,-28}{1}' -f $t.Name, $(if (Test-Path -LiteralPath "$($t.Dir)\look.json") { 'whole look' } else { 'colors and effects' })) }
+            Say "Use one with: therminal '$($own[0].Name)'"; return
+        }
+        '^delete$' {
+            $name = ($rest -join ' ').Trim().Trim("'"); $t = Get-Themes $Paths | Where-Object { $_.Own -and $_.Name -ieq $name } | Select-Object -First 1
+            if (-not $t) { throw "You have no saved look called '$name'. See yours with: therminal saved" }
+            if ((Test-CanAsk) -and (Read-Host "  Delete your look '$($t.Name)'? This cannot be undone. (y/n)") -notmatch '^y') { Say 'Nothing was deleted.'; return }
+            Remove-Item -LiteralPath $t.Dir -Recurse -Force; Write-Log $Paths "Deleted the look '$($t.Name)'"; Say "Deleted '$($t.Name)'. Your terminal looks the same until you change it." 'Green'; return
+        }
+        '^(add|forget)$' {
+            $name = "$($rest[0])".Trim(); $text = (@($rest | Select-Object -Skip 1) -join ' ').Trim()
+            if (-not $name -or ($first -eq 'add' -and -not $text)) { throw "Use 'therminal $first ''name''$(if ($first -eq 'add') { " ''command''" })'. A command can have blanks, like: yt-dlp -x {url}" }
+            $typing = Read-Typing $Paths; $all = @(@($typing.commands) | Where-Object { $_ }); $left = @($all | Where-Object { $_.name -ine $name })
+            if ($first -eq 'forget' -and $left.Count -eq $all.Count) { throw "There is no command called '$name' in your menu." }
+            if ($first -eq 'add') { $new = @(Read-Commands (ConvertTo-Json @(@{ name = $name; note = $(if ($text.Length -gt 60) { $text.Substring(0, 57) + '...' } else { $text }); insert = $text })))[0]; $new.PSObject.Properties.Remove('from'); $left = @($new) + $left }
+            Set-Prop $typing 'commands' $left; $why = "$(if ($first -eq 'add') { 'Added' } else { 'Removed' }) the command '$name'"
+            Save-BeforeChange $Paths $why | Out-Null; Write-Text "$($Paths.data)\typing.json" (ConvertTo-Json $typing -Depth 8); Write-Log $Paths $why
+            if ($global:TherminalTyping -and -not $env:THERMINAL_VIA_CMD) { $global:TherminalTyping.Config = $typing; $global:TherminalTyping.Menu = $null }
+            Say "$why." 'Green'; if (-not (Read-Text $Paths.profile).Contains($script:Blocks.typing[0])) { Say 'The command menu is off. Turn it on with: therminal menu on' 'Yellow' }; return
+        }
         '^commands$' {
             $file = "$($Paths.data)\typing.json"
             if (-not (Test-Path -LiteralPath $file)) { Write-Text $file (Read-Text "$here\assets\typing.json") }
@@ -204,6 +268,15 @@ function Invoke-Therminal([object[]]$a) {
             . "$here\extras.ps1"
             Show-Extras (Get-CallerEdition) { param($t) (Read-Host "  $t (y/n)") -match '^y' } ([string]$rest[0]); return
         }
+        '^fonts?$' {
+            $name = ($rest -join ' ').Trim("'")
+            if (-not $name) {
+                foreach ($f in Get-StudioFonts) { Say ('  {0,-22}{1}' -f $f.name, $(if (Test-Font $f.face) { 'ready' } elseif ($f.zip) { "$($f.mb) MB to download" } else { 'comes with Windows' })) }
+                Say 'To use one: therminal font fira code'; return
+            }
+            $f = Find-StudioFont $name; if (-not $f) { throw "There is no font called '$name' here, or more than one fits. See them all with: therminal font" }
+            Use-Build $Paths (Read-Options @('-FontFace', $f.face) -Typed) "Changed the font to $($f.name)"; return
+        }
         '^update$' { . "$here\setup.ps1"; Update-Therminal; return }
         '^uninstall$' { . "$here\setup.ps1"; Uninstall-Therminal $Paths ($rest -contains '-Yes'); return }
         '^-' { Use-Build $Paths (Read-Options $a -Typed); return }
@@ -211,13 +284,16 @@ function Invoke-Therminal([object[]]$a) {
             $names = @($a | ForEach-Object { [string]$_ }); $cut = $names.Count
             for ($i = 0; $i -lt $names.Count; $i++) { if ($names[$i] -match '^-') { $cut = $i; break } }
             $name = (@($names | Select-Object -First $cut) -join ' ').Trim("'")
-            $o = Read-Options @($a | Select-Object -Skip $cut) -Typed; $t = Find-Theme $Paths $name; $o['Theme'] = $t.Name
+            $o = Read-Options @($a | Select-Object -Skip $cut) -Typed; $t = Find-Theme $Paths $name
+            if ($t.Own -and -not $o.Count -and (Test-Path -LiteralPath "$($t.Dir)\look.json")) { Use-Look $Paths $t; return }
+            $o['Theme'] = $t.Name
             Use-Build $Paths $o; return
         }
     }
 }
 
-try { Invoke-Therminal @($args); $global:LASTEXITCODE = 0 } catch {
+try { Invoke-Therminal @($args); $global:LASTEXITCODE = 0; Clear-LongCommands } catch {
+    Clear-LongCommands
     Write-Host "  $($_.Exception.Message)" -ForegroundColor Red
     if ($env:THERMINAL_DEBUG) { Write-Host $_.ScriptStackTrace }
     exit 1
