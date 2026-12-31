@@ -6,8 +6,11 @@
 | Your PowerShell profile | Therminal adds up to three marked blocks and leaves your own lines alone. |
 | `.config\fastfetch` | Therminal replaces `config.jsonc` and `ascii.txt` if you use the startup screen. |
 | `.therminal` | The command itself, your backups, saved themes and command list. |
+| PowerShell's command history | Long studio commands are taken out, so they are not suggested again. Everything else stays. |
 | Your PATH | The installer adds `.therminal\bin` for your account. |
 | PowerShell's script permission | The installer asks before changing it to RemoteSigned. |
+
+Want to see the files yourself? [The guide shows how to open each one](https://therminal-dev.vercel.app/guide#look).
 
 ## Going back
 

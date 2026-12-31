@@ -7,7 +7,7 @@
 
 **Make Windows Terminal look the way you want.**
 
-[![Version](https://img.shields.io/github/v/release/nullMuath/therminal?label=Version&color=6c7a92)](https://github.com/nullMuath/therminal/releases/latest) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4) ![Windows Terminal](https://img.shields.io/badge/Windows%20Terminal-1b1c1f) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207-5391FE) ![Themes](https://img.shields.io/badge/Themes-50-6c7a92) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+[![Version](https://img.shields.io/github/v/release/nullMuath/therminal?label=Version&color=6c7a92)](https://github.com/nullMuath/therminal/releases/latest) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4) ![Windows Terminal](https://img.shields.io/badge/Windows%20Terminal-1b1c1f) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%207-5391FE) ![Themes](https://img.shields.io/badge/Themes-100-6c7a92) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 <img src="docs/screenshots/night.webp" width="760" alt="Windows Terminal with the Tokyo Night theme, a planet made of dots and PC details">
 
@@ -21,13 +21,16 @@ Therminal lets you customize Windows Terminal the way you like. It's a PowerShel
 
 | Feature | Description |
 |---|---|
-| **50 Themes** | Dark, light and retro, or change every color yourself |
+| **31 Builds** | Finished looks with matching colors, font, art, path and prompt. Many follow well-known setups like Pure, Agnoster, Kali's prompt and Starship's presets |
+| **100 Themes** | Dark, light and retro, or change every color yourself |
+| **25 Fonts** | See each one on the site. Therminal asks before it downloads one you don't have |
 | **Studio** | Build your look in the browser with a live preview, then copy one command |
-| **Window** | Transparency, padding, cursor, font, scrollbar and focus mode |
+| **Window** | Transparency, padding, cursor, scrollbar and focus mode |
 | **Effects** | Glow, scanlines, curved glass, grain and more, drawn by your graphics card |
-| **Startup Screen** | A logo and your PC's details in every new tab. Turn any picture into text art |
-| **Prompt** | Your own text, symbol and colors, with the folder path where you want it |
-| **Typing** | Suggestions from your history, history search on Ctrl+R and a command menu on `/` |
+| **Startup Screen** | 26 layouts for every new tab. Move, rename, add or remove every line, or turn your own photo into text art |
+| **Prompt** | Your own text, symbol and colors, with the folder path, git branch and time where you want them |
+| **Typing** | Suggestions from your history, history search on Ctrl+R and a command menu on `/`. Saved commands can have blanks to fill in |
+| **Saved Looks** | `therminal save 'My look'` keeps what you see, and `therminal 'My look'` brings it back |
 | **Undo** | Every change is backed up first, and you can go back to how it was before Therminal |
 
 ## Screenshots
@@ -51,7 +54,7 @@ Therminal lets you customize Windows Terminal the way you like. It's a PowerShel
 
 <br>
 
-**Themes**: try all 50 before you pick one.
+**Themes**: take a whole build, or only the colors.
 <img src="docs/screenshots/themes.png" width="760" alt="The Therminal themes page">
 
 </div>

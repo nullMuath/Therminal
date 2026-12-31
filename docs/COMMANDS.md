@@ -8,13 +8,18 @@
 | `therminal 'Tokyo Night'` | uses a theme |
 | `therminal --apply <code>` | uses a build from the studio |
 | `therminal --apply` | does the same, read from your clipboard |
+| `therminal save 'My look'` | keeps everything you see now, and `therminal 'My look'` brings it back |
+| `therminal saved` and `therminal delete 'My look'` | list your saved looks, or delete one |
+| `therminal font 'Fira Code'` | uses a font, and offers to download it |
 | `therminal undo` and `therminal redo` | go back or forward one change |
 | `therminal backups` | lists every backup |
 | `therminal restore 3` | goes back to backup number 3 |
 | `therminal restore original` | goes back to before Therminal |
 | `therminal focus on` | hides the title bar (`on` or `off`) |
 | `therminal suggestions list` | shows suggestions as a list (`inline`, `list` or `off`) |
+| `therminal add 'name' 'command'` | adds a command to the `/` menu, where `{url}` is a blank to fill in |
 | `therminal commands` | opens the `/` menu for editing |
+| `therminal menu off` | turns the `/` menu off |
 | `therminal extras` | checks for the font, Fastfetch and PSReadLine, and installs them |
 | `therminal shortcuts` | lists the keyboard shortcuts |
 | `therminal log` | shows what changed and when |
